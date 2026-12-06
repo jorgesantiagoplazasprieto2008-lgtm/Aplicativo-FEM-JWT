@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>FEM - Gestión de Empleados</title>
+        <style>
+            body {
+                font-family: system-ui, sans-serif;
+                background: #f8fafc;
+                margin: 0;
+                padding: 20px;
+                color: #1e293b;
+            }
+            header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                background: #1e3a8a;
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 8px;
+                margin-bottom: 20px;
+            }
+            .container {
+                max-width: 1100px;
+                margin: 0 auto;
+            }
+            .card {
+                background: white;
+                padding: 1.5rem;
+                border-radius: 8px;
+                box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+                margin-bottom: 20px;
+            }
+            .grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+                gap: 12px;
+            }
+            label {
+                display: block;
+                font-size: 0.85rem;
+                font-weight: 600;
+                margin-bottom: 4px;
+            }
+            input, select {
+                width: 100%;
+                padding: 8px;
+                border: 1px solid #cbd5e1;
+                border-radius: 6px;
+                box-sizing: border-box;
+            }
+            .acciones {
+                margin-top: 15px;
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+            button {
+                padding: 8px 16px;
+                border: none;
+                border-radius: 6px;
+                cursor: pointer;
+                font-weight: 600;
+            }
+            .btn-primary {
+                background: #2563eb;
+                color: white;
+            }
+            .btn-warning {
+                background: #d97706;
+                color: white;
+            }
+            .btn-danger {
+                background: #dc2626;
+                color: white;
+            }
+            .btn-secondary {
+                background: #64748b;
+                color: white;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 15px;
+                font-size: 0.9rem;
+            }
+            th, td {
+                padding: 10px;
+                border-bottom: 1px solid #e2e8f0;
+                text-align: left;
+            }
+            th {
+                background: #f1f5f9;
+            }
+            tr:hover {
+                background: #f8fafc;
+                cursor: pointer;
+            }
+            .msg {
+                margin-top: 10px;
+                font-weight: 600;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <header>
+                <div>
+                    <strong>FEM - Empleados y Cargos</strong>
+                    <div id="infoUsuario" style="font-size: 0.85rem; opacity: 0.9;"></div>
+                </div>
+                <button class="btn-danger" onclick="cerrarSesion()">Cerrar Sesión</button>
+            </header>
+
+            <div class="card">
+                <h3>Datos del Empleado</h3>
+                <input type="hidden" id="idEmpleado">
+                <div class="grid">
+                    <div><label>Documento *</label><input type="text" id="documento"></div>
+                    <div><label>Nombres *</label><input type="text" id="nombres"></div>
+                    <div><label>Apellidos *</label><input type="text" id="apellidos"></div>
+                    <div><label>Celular (WhatsApp) *</label><input type="text" id="celular"></div>
+                    <div><label>Correo</label><input type="email" id="correo"></div>
+                    <div><label>Dirección</label><input type="text" id="direccion"></div>
+                    <div><label>Fecha Nacimiento *</label><input type="date" id="fechaNacimiento"></div>
+                    <div><label>Cargo *</label><select id="cargoId" onchange="sugerirSalario()"></select></div>
+                    <div><label>Salario *</label><input type="number" id="salario" step="0.01"></div>
+                </div>
+                <div class="acciones">
+                    <button class="btn-primary" onclick="registrar()">Registrar</button>
+                    <button class="btn-warning" onclick="actualizar()">Actualizar</button>
+                    <button class="btn-danger" onclick="inactivar()">Inactivar</button>
+                    <button class="btn-secondary" onclick="limpiar()">Limpiar</button>
+                </div>
+                <div id="mensaje" class="msg"></div>
+            </div>
+
+            <div class="card">
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <input type="text" id="buscar" placeholder="Buscar por documento o apellido..." style="max-width: 300px;">
+                    <button class="btn-primary" onclick="cargarEmpleados()">Buscar</button>
+                    <label style="display: flex; align-items: center; gap: 5px; margin: 0;">
+                        <input type="checkbox" id="incluirInactivos" onchange="cargarEmpleados()" style="width: auto;"> Mostrar inactivos
+                    </label>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>Documento</th><th>Nombres</th><th>Apellidos</th>
+                            <th>Celular</th><th>Cargo</th><th>Salario</th><th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <script>
+            const token = localStorage.getItem('jwt_token');
+            if (!token) {
+                window.location.href = '/index.html';
+            }
+
+            document.getElementById('infoUsuario').textContent =
+                    `${localStorage.getItem('usuario_nombre')} (${localStorage.getItem('usuario_cargo')})`;
+
+            let cargosLista = [];
+            let empleadosLista = [];
+
+            function headersAuth() {
+                return {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + token
+                };
+            }
+
+            async function apiFetch(url, options = {}) {
+                const res = await fetch(url, {...options, headers: headersAuth()});
+                if (res.status === 401) {
+                    cerrarSesion();
+                    return null;
+                }
+                return res;
+            }
+
+            async function cargarCargos() {
+                const res = await apiFetch('/api/cargos');
+                if (!res)
+                    return;
+                cargosLista = await res.json();
+                const select = document.getElementById('cargoId');
+                select.innerHTML = cargosLista.map(c => `<option value="${c.idCargo}">${c.nombre}</option>`).join('');
+                sugerirSalario();
+            }
+
+            function sugerirSalario() {
+                if (document.getElementById('idEmpleado').value)
+                    return;
+                const id = Number(document.getElementById('cargoId').value);
+                const cargo = cargosLista.find(c => c.idCargo === id);
+                if (cargo)
+                    document.getElementById('salario').value = cargo.salario;
+            }
+
+            async function cargarEmpleados() {
+                const criterio = encodeURIComponent(document.getElementById('buscar').value.trim());
+                const inactivos = document.getElementById('incluirInactivos').checked;
+                const res = await apiFetch(`/api/empleados?criterio=${criterio}&incluirInactivos=${inactivos}`);
+                if (!res)
+                    return;
+                empleadosLista = await res.json();
+
+                const tbody = document.getElementById('tablaBody');
+                tbody.innerHTML = empleadosLista.map(e => `
+                    <tr onclick="seleccionar(${e.idEmpleado})">
+                        <td>${e.idEmpleado}</td>
+                        <td>${e.documento}</td>
+                        <td>${e.nombres}</td>
+                        <td>${e.apellidos}</td>
+                        <td>${e.celular}</td>
+                        <td>${e.nombreCargo || ''}</td>
+                        <td>$${Number(e.salario).toLocaleString('es-CO')}</td>
+                        <td>${e.activo ? 'Activo' : 'Inactivo'}</td>
+                    </tr>
+                `).join('');
+            }
+
+            function seleccionar(id) {
+                const e = empleadosLista.find(emp => emp.idEmpleado === id);
+                if (!e)
+                    return;
+                document.getElementById('idEmpleado').value = e.idEmpleado;
+                document.getElementById('documento').value = e.documento;
+                document.getElementById('nombres').value = e.nombres;
+                document.getElementById('apellidos').value = e.apellidos;
+                document.getElementById('celular').value = e.celular;
+                document.getElementById('correo').value = e.correo || '';
+                document.getElementById('direccion').value = e.direccion || '';
+                document.getElementById('fechaNacimiento').value = e.fechaNacimiento || '';
+                document.getElementById('cargoId').value = e.cargoId;
+                document.getElementById('salario').value = e.salario;
+            }
+
+            function obtenerDatosFormulario() {
+                return {
+                    documento: document.getElementById('documento').value.trim(),
+                    nombres: document.getElementById('nombres').value.trim(),
+                    apellidos: document.getElementById('apellidos').value.trim(),
+                    celular: document.getElementById('celular').value.trim(),
+                    correo: document.getElementById('correo').value.trim(),
+                    direccion: document.getElementById('direccion').value.trim(),
+                    fechaNacimiento: document.getElementById('fechaNacimiento').value,
+                    cargoId: Number(document.getElementById('cargoId').value),
+                    salario: Number(document.getElementById('salario').value)
+                };
+            }
+
+            async function registrar() {
+                const res = await apiFetch('/api/empleados', {
+                    method: 'POST',
+                    body: JSON.stringify(obtenerDatosFormulario())
+                });
+                await manejarRespuesta(res, 'Empleado registrado correctamente.');
+            }
+
+            async function actualizar() {
+                const id = document.getElementById('idEmpleado').value;
+                if (!id)
+                    return mostrarMensaje('Seleccione un empleado de la tabla.', true);
+                const res = await apiFetch(`/api/empleados/${id}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(obtenerDatosFormulario())
+                });
+                await manejarRespuesta(res, 'Empleado actualizado correctamente.');
+            }
+
+            async function inactivar() {
+                const id = document.getElementById('idEmpleado').value;
+                if (!id)
+                    return mostrarMensaje('Seleccione un empleado de la tabla.', true);
+                if (!confirm('¿Está seguro de inactivar este empleado?'))
+                    return;
+                const res = await apiFetch(`/api/empleados/${id}/inactivar`, {method: 'PATCH'});
+                await manejarRespuesta(res, 'Empleado inactivado correctamente.');
+            }
+
+            async function manejarRespuesta(res, exitoMsg) {
+                if (!res)
+                    return;
+                const data = await res.json();
+                if (!res.ok) {
+                    mostrarMensaje(data.error || 'Ocurrió un error.', true);
+                    return;
+                }
+                mostrarMensaje(exitoMsg, false);
+                limpiar();
+                cargarEmpleados();
+            }
+
+            function mostrarMensaje(texto, esError) {
+                const div = document.getElementById('mensaje');
+                div.style.color = esError ? '#dc2626' : '#16a34a';
+                div.textContent = texto;
+            }
+
+            function limpiar() {
+                document.getElementById('idEmpleado').value = '';
+                document.getElementById('documento').value = '';
+                document.getElementById('nombres').value = '';
+                document.getElementById('apellidos').value = '';
+                document.getElementById('celular').value = '';
+                document.getElementById('correo').value = '';
+                document.getElementById('direccion').value = '';
+                document.getElementById('fechaNacimiento').value = '';
+                sugerirSalario();
+            }
+
+            function cerrarSesion() {
+                localStorage.clear();
+                window.location.href = '/index.html';
+            }
+
+            cargarCargos();
+            cargarEmpleados();
+        </script>
+    </body>
+</html>

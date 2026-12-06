@@ -43,4 +43,18 @@ public final class FormatoMoneda {
     public static String formatearFechaHora(LocalDateTime fechaHora) {
         return fechaHora != null ? fechaHora.format(FORMATO_FECHA_HORA) : "";
     }
+    
+    public static String formatear(BigDecimal valor) {
+
+        if (valor == null) {
+            return "$ 0";
+        }
+
+        NumberFormat formato = NumberFormat.getCurrencyInstance(
+            new Locale("es", "CO")
+        );
+
+        return formato.format(valor);
+    }
+
 }

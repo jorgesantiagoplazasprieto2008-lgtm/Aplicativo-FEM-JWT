@@ -9,11 +9,13 @@ import java.util.List;
 import com.mycompany.proyectofemjwt.Model.Cargo;
 import com.mycompany.proyectofemjwt.exception.BusinessException;
 import java.math.BigDecimal;
+import org.springframework.stereotype.Service;
 
 /**
  *
  * @author Dilan
  */
+@Service
 public class CargoService {
     
     private final CargoDAO cargoDAO;

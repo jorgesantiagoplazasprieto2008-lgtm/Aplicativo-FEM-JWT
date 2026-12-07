@@ -5,12 +5,14 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import org.springframework.stereotype.Component;
 
 /**
  * Gestor de conexiones a la base de datos MySQL (JDBC).
  * Obtiene las credenciales y URL desde AppConfig para cumplir con las exigencias
  * de seguridad (no codificar contraseñas de forma fija).
  */
+@Component
 public class DatabaseConnection {
 
     private static final Logger LOGGER = Logger.getLogger(DatabaseConnection.class.getName());

@@ -17,11 +17,13 @@ import java.sql.Statement;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Optional;
+import org.springframework.stereotype.Repository;
 
 /**
  *
  * @author Dilan
  */
+@Repository
 public class CargoDAO {
     
     private static final String SQLListar = "SELECT id_cargo, nombre, salario FROM cargo ORDER BY nombre ASC";

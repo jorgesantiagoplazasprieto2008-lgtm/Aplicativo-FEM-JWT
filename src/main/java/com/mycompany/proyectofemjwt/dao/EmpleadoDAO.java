@@ -19,10 +19,12 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.stereotype.Repository;
 /**
  *
  * @author Dilan
  */
+@Repository
 public class EmpleadoDAO {
     
     private static final String SELECT_BASE = 

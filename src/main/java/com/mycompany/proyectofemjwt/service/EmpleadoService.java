@@ -10,11 +10,13 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.stereotype.Service;
 
 /**
  *
  * @author Dilan
  */
+@Service
 public class EmpleadoService {
     
     private final EmpleadoDAO empleadoDAO;

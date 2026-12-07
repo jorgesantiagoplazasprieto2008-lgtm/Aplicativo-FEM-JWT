@@ -25,6 +25,7 @@ public class Prestamo {
     private LocalDate fechaSolicitud;
     private String nombreEmpleado;
     private String tipoPrestamoNombre;
+    private String nombreTipoPrestamo;
 
     public Prestamo() {
         this.descuentaNomina = true;
@@ -147,5 +148,15 @@ public class Prestamo {
     public String toString() {
         return "Préstamo #" + idPrestamo + " ($" + monto + " - " + estado + ")";
     }
+
+    public String getNombreTipoPrestamo() {
+        return nombreTipoPrestamo;
+    }
+
+    public void setNombreTipoPrestamo(String nombreTipoPrestamo) {
+        this.nombreTipoPrestamo = nombreTipoPrestamo;
+    }
+    
+    
 
 }

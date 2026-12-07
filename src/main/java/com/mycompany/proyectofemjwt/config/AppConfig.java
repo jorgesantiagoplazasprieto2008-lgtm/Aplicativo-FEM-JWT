@@ -2,15 +2,19 @@ package com.mycompany.proyectofemjwt.config;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.http.HttpClient;
 import java.util.Properties;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import org.springframework.context.annotation.Bean;
+import org.springframework.stereotype.Component;
 
 /**
  * Gestor de configuración centralizada de la aplicación.
  * Lee los parámetros y credenciales desde 'application.properties'
  * para garantizar que ninguna contraseña o llave quede expuesta en el código fuente.
  */
+@Component
 public class AppConfig {
 
     private static final Logger LOGGER = Logger.getLogger(AppConfig.class.getName());
@@ -99,15 +103,20 @@ public class AppConfig {
         return properties.getProperty("whatsapp.provider", "SIMULATED");
     }
 
-    public String getWhatsappPhone() {
+    public String getCallmebotPhone() {
         return properties.getProperty("whatsapp.callmebot.phone", "");
     }
 
-    public String getWhatsappApiKey() {
+    public String getCallmebotApikey() {
         return properties.getProperty("whatsapp.callmebot.apikey", "");
     }
 
     public String getProperty(String key, String defaultValue) {
         return properties.getProperty(key, defaultValue);
+    }
+    
+    @Bean
+    public HttpClient httpClient() {
+        return HttpClient.newHttpClient();
     }
 }

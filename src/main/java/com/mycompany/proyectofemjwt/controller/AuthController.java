@@ -40,8 +40,12 @@ public class AuthController {
         }
 
         List<Empleado> encontrados = empleadoService.buscarEmpleados(documento.trim(), false);
+        
+        System.out.println("Encontrados: " + encontrados.size());
+        
         Empleado empleado = encontrados.stream()
-                .filter(e -> e.getDocumento().equals(documento.trim()) && e.getCelular().equals(celular.trim()))
+                .filter(e -> e.getDocumento().trim().equals(documento.trim())
+          && e.getCelular().trim().equals(celular.trim()))
                 .findFirst()
                 .orElse(null);
 

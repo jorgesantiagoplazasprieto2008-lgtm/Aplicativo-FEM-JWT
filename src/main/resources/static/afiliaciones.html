@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FEM - Afiliación y Ahorro</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="container">
+            <h1>Fondo de Empleados FEM</h1>
+            <nav>
+                <a href="/index.html">Inicio</a>
+                <a href="/afiliaciones.html" class="active">Afiliación y Ahorro</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="alerta" class="alerta oculto"></div>
+
+        <div class="grid-2">
+            <!-- RF-05: Afiliar empleado -->
+            <section class="card">
+                <h2>Afiliar Empleado al Fondo (RF-05)</h2>
+                <form id="formAfiliar">
+                    <label for="afIdEmpleado">ID del Empleado</label>
+                    <input type="number" id="afIdEmpleado" min="1" placeholder="Ej: 5" required>
+
+                    <label for="afAporte">Aporte Mensual ($ COP)</label>
+                    <input type="number" id="afAporte" step="0.01" min="1" placeholder="Ej: 200000" required>
+
+                    <label for="afFecha">Fecha de Afiliación</label>
+                    <input type="date" id="afFecha">
+
+                    <button type="submit" class="btn">Registrar Afiliación</button>
+                </form>
+            </section>
+
+            <!-- RF-06: Registrar aporte mensual -->
+            <section class="card">
+                <h2>Registrar Aporte Mensual (RF-06)</h2>
+                <form id="formAporte">
+                    <label for="apIdEmpleado">ID del Empleado</label>
+                    <input type="number" id="apIdEmpleado" min="1" placeholder="Ej: 1" required>
+
+                    <label for="apPeriodo">Período (YYYY-MM)</label>
+                    <input type="text" id="apPeriodo" placeholder="2026-12" required>
+
+                    <label for="apMonto">Monto ($ COP) — opcional si usa el pactado</label>
+                    <input type="number" id="apMonto" step="0.01" min="1" placeholder="Dejar vacío para usar aporte pactado">
+
+                    <button type="submit" class="btn">Registrar Aporte y Sumar Saldo</button>
+                </form>
+            </section>
+        </div>
+
+        <!-- RF-07: Consultar estado de cuenta -->
+        <section class="card">
+            <h2>Estado de Cuenta del Afiliado (RF-07)</h2>
+            <form id="formEstadoCuenta" class="inline-form">
+                <input type="number" id="ecIdEmpleado" min="1" placeholder="ID del Empleado (ej: 1)" required>
+                <button type="submit" class="btn">Consultar Estado de Cuenta</button>
+            </form>
+
+            <div id="resultadoEstadoCuenta" class="oculto" style="margin-top: 1.2rem;">
+                <div class="resumen-grid">
+                    <div class="kpi">
+                        <span>Saldo de Ahorro</span>
+                        <strong id="kpiSaldo">$ 0</strong>
+                    </div>
+                    <div class="kpi">
+                        <span>Aporte Mensual</span>
+                        <strong id="kpiAporte">$ 0</strong>
+                    </div>
+                    <div class="kpi">
+                        <span>Cuotas Préstamos Vigentes</span>
+                        <strong id="kpiCuotas">$ 0</strong>
+                    </div>
+                    <div class="kpi">
+                        <span>Compromiso Mensual Total</span>
+                        <strong id="kpiCompromiso">$ 0</strong>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 1.2rem;">Préstamos Vigentes</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tipo</th>
+                            <th>Monto</th>
+                            <th>Plazo</th>
+                            <th>Cuota Mensual</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaPrestamosVigentes"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Listado general de afiliaciones -->
+        <section class="card">
+            <div class="card-header">
+                <h2>Afiliaciones Registradas</h2>
+                <button type="button" id="btnRecargar" class="btn btn-sec">Actualizar Lista</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID Afiliación</th>
+                        <th>ID Empleado</th>
+                        <th>Fecha Afiliación</th>
+                        <th>Aporte Mensual</th>
+                        <th>Saldo de Ahorro</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaAfiliaciones"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <script src="/js/afiliaciones.js"></script>
+</body>
+</html>

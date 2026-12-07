@@ -1,5 +1,15 @@
 const API = "/api/afiliaciones";
+const token = localStorage.getItem("jwt_token");
+if (!token) {
+    window.location.href = "/index.html";
+}
+
 const formatoCOP = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP" });
+
+function cerrarSesion() {
+    localStorage.clear();
+    window.location.href = "/index.html";
+}
 
 function mostrarAlerta(mensaje, esError = false) {
     const box = document.getElementById("alerta");
@@ -9,9 +19,19 @@ function mostrarAlerta(mensaje, esError = false) {
 
 async function consumirApi(url, opciones = {}) {
     const resp = await fetch(url, {
-        headers: { "Content-Type": "application/json" },
-        ...opciones
+        ...opciones,
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token,
+            ...(opciones.headers || {})
+        }
     });
+
+    if (resp.status === 401) {
+        cerrarSesion();
+        return null;
+    }
+
     const text = await resp.text();
     const data = text ? JSON.parse(text) : null;
 

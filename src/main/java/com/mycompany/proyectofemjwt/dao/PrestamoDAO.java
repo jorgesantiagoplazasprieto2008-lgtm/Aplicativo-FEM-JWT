@@ -13,6 +13,8 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
@@ -35,6 +37,10 @@ public class PrestamoDAO {
     private static final String SQLListarTodos = SQLSelectBase + "ORDER BY p.id_prestamo DESC";
     
     private static final String SQLBuscarPoId = SQLSelectBase + "WHERE p.id_prestamo = ?";
+
+    private static final String SQLListarVigentesPorEmpleado = SQLSelectBase
+            + "WHERE p.id_empleado = ? AND p.estado IN ('aprobado', 'en_pago') "
+            + "ORDER BY p.fecha_solicitud DESC, p.id_prestamo DESC";
     
     private static final String SQLCambiarEstado = "UPDATE prestamo SET estado = ? WHERE id_prestamo = ?";
     
@@ -64,6 +70,22 @@ public class PrestamoDAO {
             return lista;
         } catch (SQLException ex) {
             throw new DataAcessException("Error al listar los préstamos.", ex);
+        }
+    }
+
+    public List<Prestamo> listarVigentesPorEmpleado(int idEmpleado) {
+        List<Prestamo> lista = new ArrayList<>();
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SQLListarVigentesPorEmpleado)) {
+            ps.setInt(1, idEmpleado);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(mapearPrestamo(rs));
+                }
+            }
+            return lista;
+        } catch (SQLException ex) {
+            throw new DataAcessException("Error al listar los préstamos vigentes del empleado.", ex);
         }
     }
     
@@ -96,6 +118,53 @@ public class PrestamoDAO {
         p.setNombreEmpleado(rs.getString("nombre_empleado"));
         p.setNombreTipoPrestamo(rs.getString("nombre_tipo"));
         return p;
+    }
+    
+    //Metodos para el modulo 3.3
+    private static final String SQLListarPorEmpleado = SQLSelectBase
+            + "WHERE p.id_empleado = ? "
+            + "ORDER BY p.fecha_solicitud DESC, p.id_prestamo DESC";
+    private static final String SQLInsertar =
+            "INSERT INTO prestamo (id_empleado, id_tipo, monto, plazo_meses, tasa, cuota_mensual, descuenta_nomina, estado, fecha_solicitud) "
+            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    public List<Prestamo> listarPorEmpleado(int idEmpleado) {
+        List<Prestamo> lista  = new ArrayList<>();
+        try(Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(SQLListarPorEmpleado)) {
+            ps.setInt(1, idEmpleado);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(mapearPrestamo(rs));
+                }
+            }
+            return lista;
+        } catch (SQLException ex) {
+            throw new DataAcessException("Error al listar los préstamos del empleado.", ex);
+        }
+    }
+    
+    public Prestamo insertar(Prestamo prestamo) {
+        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(SQLInsertar, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setInt(1, prestamo.getIdEmpleado());
+            ps.setInt(2, prestamo.getIdTipo());
+            ps.setBigDecimal(3, prestamo.getMonto());
+            ps.setInt(4, prestamo.getPlazoMeses());
+            ps.setBigDecimal(5, prestamo.getTasa());
+            ps.setBigDecimal(6, prestamo.getCuotaMensual());
+            ps.setBoolean(7, prestamo.isDescuentaNomina());
+            ps.setString(8, prestamo.getEstado() != null ? prestamo.getEstado() : "solicitado");
+            LocalDate fecha = prestamo.getFechaSolicitud() != null ? prestamo.getFechaSolicitud() : LocalDate.now();
+            ps.setDate(9, Date.valueOf(fecha));
+            ps.executeUpdate();
+            
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    prestamo.setIdPrestamo(keys.getInt(1));
+                }
+            }
+            return prestamo;
+        } catch (SQLException ex) {
+            throw new DataAcessException("Error al registrar la solicitud de préstamo.", ex);
+        }
     }
     
 }

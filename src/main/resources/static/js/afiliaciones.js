@@ -44,6 +44,7 @@ async function consumirApi(url, opciones = {}) {
 async function cargarAfiliaciones() {
     try {
         const lista = await consumirApi(API);
+        if (!lista) return;
         const tbody = document.getElementById("tablaAfiliaciones");
         tbody.innerHTML = lista.map(a => `
             <tr>
@@ -68,6 +69,7 @@ document.getElementById("formAfiliar").addEventListener("submit", async (e) => {
             fechaAfiliacion: document.getElementById("afFecha").value || null
         };
         const creada = await consumirApi(API, { method: "POST", body: JSON.stringify(payload) });
+        if (!creada) return;
         mostrarAlerta(`Afiliación #${creada.idAfiliacion} registrada correctamente.`);
         e.target.reset();
         cargarAfiliaciones();
@@ -89,6 +91,7 @@ document.getElementById("formAporte").addEventListener("submit", async (e) => {
             method: "POST",
             body: JSON.stringify(payload)
         });
+        if (!act) return;
         mostrarAlerta(`Aporte registrado. Nuevo saldo de ahorro: ${formatoCOP.format(act.saldoAhorro)}`);
         e.target.reset();
         cargarAfiliaciones();
@@ -102,6 +105,7 @@ document.getElementById("formEstadoCuenta").addEventListener("submit", async (e)
     try {
         const idEmp = Number(document.getElementById("ecIdEmpleado").value);
         const ec = await consumirApi(`${API}/${idEmp}/estado-cuenta`);
+        if (!ec) return;
 
         document.getElementById("kpiSaldo").textContent = formatoCOP.format(ec.afiliacion.saldoAhorro);
         document.getElementById("kpiAporte").textContent = formatoCOP.format(ec.afiliacion.aporteMensual);
@@ -113,7 +117,7 @@ document.getElementById("formEstadoCuenta").addEventListener("submit", async (e)
             ? ec.prestamosVigentes.map(p => `
                 <tr>
                     <td>${p.idPrestamo}</td>
-                    <td>${p.tipoPrestamoNombre || p.idTipo}</td>
+                    <td>${p.nombreTipoPrestamo || p.tipoPrestamoNombre || p.idTipo}</td>
                     <td>${formatoCOP.format(p.monto)}</td>
                     <td>${p.plazoMeses} meses</td>
                     <td>${formatoCOP.format(p.cuotaMensual)}</td>

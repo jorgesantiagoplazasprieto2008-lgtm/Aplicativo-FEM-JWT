@@ -50,13 +50,13 @@ public class EmpleadoDAO {
     private static final String SQLListarTodos = SELECT_BASE + "WHERE (? = TRUE OR e.activo = TRUE) ORDER BY e.apellidos ASC, e.nombres ASC";
     
     private static final String SQLBucarFiltro = SELECT_BASE + "WHERE (? = TRUE OR e.activo = TRUE) "
-            + "AND (e.documento LIKE ? OR LOWER(e.apellidos) LIKE LOWER(?))"
+            + "AND (e.documento LIKE ? OR LOWER(e.apellidos) LIKE LOWER(?)) "
             + "ORDER BY e.apellidos ASC, e.nombres ASC";
     
-    private static final String SQLExisteDocumento = "SELECT COUNT(*) FROM empleado WHERE documento = ?"
+    private static final String SQLExisteDocumento = "SELECT COUNT(*) FROM empleado WHERE documento = ? "
             + "AND (? IS NULL OR id_empleado <> ?)";
     
-    private static final String SQLExisteCelular = "SELECT COUNT(*) FROM empleado WHERE celular = ?"
+    private static final String SQLExisteCelular = "SELECT COUNT(*) FROM empleado WHERE celular = ? "
             + "AND (? IS NULL OR id_empleado <> ?)";
     
     

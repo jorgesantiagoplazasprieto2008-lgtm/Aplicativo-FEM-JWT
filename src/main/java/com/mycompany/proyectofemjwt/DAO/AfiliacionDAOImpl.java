@@ -5,7 +5,6 @@
 package com.mycompany.proyectofemjwt.DAO;
 
 import com.mycompany.proyectofemjwt.Model.Afiliacion;
-import com.mycompany.proyectofemjwt.Model.Prestamo;
 import com.mycompany.proyectofemjwt.config.DatabaseConnection;
 import com.mycompany.proyectofemjwt.exception.DataAcessException;
 import java.math.BigDecimal;
@@ -13,13 +12,13 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import org.springframework.stereotype.Repository;
 
 /**
  *
  * @author Usuario
  */
+@Repository
 public class AfiliacionDAOImpl implements AfiliacionDAO {
 
     //Metodo auxiliar de mapeo de datos que se van a desplegar
@@ -148,21 +147,6 @@ public class AfiliacionDAOImpl implements AfiliacionDAO {
 
     @Override
     @Deprecated(forRemoval = true)
-    public boolean existeEmpleadoActivoProvisional(int idEmpleado) {
-        String cons = "SELECT 1 FROM empleado WHERE id_empleado = ? AND activo = TRUE";
-
-        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(cons)) {
-            ps.setInt(1, idEmpleado);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next();
-            }
-        } catch (SQLException ex) {
-            throw new DataAcessException("Error provisional al validar si el empleado está activo. ", ex);
-        }
-    }
-
-    @Override
-    @Deprecated(forRemoval = true)
     public void registrarmovimientoAporteProvisional(int idEmpleado, String periodo, String concepto, BigDecimal valor) {
         String cons = "INSERT INTO descuento_nomina (id_empleado, id_prestamo, periodo, concepto, valor) " + "VALUES (?, ?, ?, ?, ?)";
         try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(cons)) {
@@ -177,48 +161,5 @@ public class AfiliacionDAOImpl implements AfiliacionDAO {
             throw new DataAcessException("Error provisional al registrar el aporte en descuento_nomina.", ex);
         }
     }
-
-    @Override
-    @Deprecated(forRemoval = true)
-    public List<Prestamo> listadoPrestamosVigentesProvisional(int idEmpleado) {
-       String cons = "SELECT p.id_prestamo, p.id_empleado, p.id_tipo, p.monto, p.plazo_meses, "
-            + "p.tasa, p.cuota_mensual, p.descuenta_nomina, p.estado, p.fecha_solicitud, "
-            + "CONCAT(e.nombres, ' ', e.apellidos) AS nombre_empleado, "
-            + "tp.nombre AS tipo_prestamo_nombre "
-            + "FROM prestamo p "
-            + "INNER JOIN empleado e ON p.id_empleado = e.id_empleado "
-            + "INNER JOIN tipo_prestamo tp ON p.id_tipo = tp.id_tipo "
-            + "WHERE p.id_empleado = ? AND p.estado IN ('aprobado', 'en_pago') "
-            + "ORDER BY p.fecha_solicitud DESC";
-        List<Prestamo> vigente = new ArrayList<>();
-
-        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(cons)) {
-            ps.setInt(1, idEmpleado);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Prestamo p = new Prestamo();
-                    p.setIdPrestamo(rs.getInt("id_prestamo"));
-                    p.setIdEmpleado(rs.getInt("id_empleado"));
-                    p.setIdTipo(rs.getInt("id_tipo"));
-                    p.setMonto(rs.getBigDecimal("monto"));
-                    p.setPlazoMeses(rs.getInt("plazo_meses"));
-                    p.setTasa(rs.getBigDecimal("tasa"));
-                    p.setCuotaMensual(rs.getBigDecimal("cuota_mensual"));
-                    p.setDescuentaNomina(rs.getBoolean("descuenta_nomina"));
-                    p.setEstado(rs.getString("estado"));
-                    Date fecha = rs.getDate("fecha_solicitud");
-                    if (fecha != null) {
-                        p.setFechaSolicitud(fecha.toLocalDate());
-                    }
-                    p.setNombreEmpleado(rs.getString("nombre_empleado"));
-                    p.setTipoPrestamoNombre(rs.getString("tipo_prestamo_nombre"));
-                    vigente.add(p);
-                }
-            }
-            return vigente;
-        } catch (SQLException ex) {
-            throw new DataAcessException("Error provisional al consultar préstamos vigentes del afiliado.", ex);
-        }
-    }    
 }
 

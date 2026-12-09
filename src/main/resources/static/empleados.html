@@ -110,6 +110,7 @@
                 <div style="display: flex; gap: 15px;">
                     <a href="/afiliaciones.html" style="color: #bfdbfe;">Afiliación y Ahorro (Módulo 3.2)</a>
                     <a href="/firmas.html" style="color: #bfdbfe;">Ir a Firmas (Módulo 5)</a>
+                    <a href="/prestamos.html" style="color: #bfdbfe;">Préstamos (Módulo 3.3)</a>
                 </div>
                 <div>
                     <strong>FEM - Empleados y Cargos</strong>
@@ -140,7 +141,24 @@
                 </div>
                 <div id="mensaje" class="msg"></div>
             </div>
+            <div class="card" id="panelFirmaActualizacion" style="display: none; border-left: 4px solid #d97706;">
+                <h3>Firma OTP para Actualización de Datos (Módulo 3.4)</h3>
+                <p id="detalleCambioPendiente" style="font-size: 0.9rem; color: #475569;"></p>
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px;">
+                    <input type="text" id="codigoOtpActualizacion" placeholder="Código OTP (6 dígitos)" maxlength="6" style="max-width: 220px;">
+                    <button class="btn-primary" onclick="confirmarActualizacionOtp()">Firmar y Aplicar Cambio</button>
+                    <button class="btn-warning" onclick="reenviarOtpActualizacion()">Reenviar Código</button>
+                </div>
+                <div id="mensajeOtp" class="msg"></div>
 
+                <h4 style="margin-top: 15px; margin-bottom: 5px;">Historial de Firmas de Actualización</h4>
+                <table>
+                    <thead>
+                        <tr><th>Firmante</th><th>Código</th><th>Enviado</th><th>Firmado</th><th>Estado</th></tr>
+                    </thead>
+                    <tbody id="tablaFirmasActualizacion"></tbody>
+                </table>
+            </div>
             <div class="card">
                 <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
                     <input type="text" id="buscar" placeholder="Buscar por documento o apellido..." style="max-width: 300px;">
@@ -228,6 +246,7 @@
                         <td>$${Number(e.salario).toLocaleString('es-CO')}</td>
                         <td>${e.activo ? 'Activo' : 'Inactivo'}</td>
                     </tr>
+                    cargarEstadoActualizacion(id);
                 `).join('');
             }
 
@@ -269,15 +288,90 @@
                 await manejarRespuesta(res, 'Empleado registrado correctamente.');
             }
 
-            async function actualizar() {
+                        async function actualizar() {
                 const id = document.getElementById('idEmpleado').value;
                 if (!id)
                     return mostrarMensaje('Seleccione un empleado de la tabla.', true);
-                const res = await apiFetch(`/api/empleados/${id}`, {
-                    method: 'PUT',
+
+                const res = await apiFetch(`/api/empleados/${id}/actualizacion/solicitar`, {
+                    method: 'POST',
                     body: JSON.stringify(obtenerDatosFormulario())
                 });
-                await manejarRespuesta(res, 'Empleado actualizado correctamente.');
+                if (!res) return;
+                const data = await res.json();
+                if (!res.ok) {
+                    mostrarMensaje(data.error || 'Error al solicitar actualización.', true);
+                    return;
+                }
+                mostrarMensaje(data.mensaje, false);
+                document.getElementById('mensajeOtp').textContent = '';
+                await cargarEstadoActualizacion(id);
+            }
+
+            async function confirmarActualizacionOtp() {
+                const id = document.getElementById('idEmpleado').value;
+                const codigo = document.getElementById('codigoOtpActualizacion').value.trim();
+                const res = await apiFetch(`/api/empleados/${id}/actualizacion/confirmar`, {
+                    method: 'POST',
+                    body: JSON.stringify({ codigo })
+                });
+                if (!res) return;
+                const data = await res.json();
+                const divOtp = document.getElementById('mensajeOtp');
+                if (!res.ok) {
+                    divOtp.style.color = '#dc2626';
+                    divOtp.textContent = data.error || 'No se pudo validar el código.';
+                    await cargarEstadoActualizacion(id);
+                    return;
+                }
+                divOtp.style.color = '#16a34a';
+                divOtp.textContent = data.mensaje;
+                document.getElementById('codigoOtpActualizacion').value = '';
+                mostrarMensaje(data.mensaje, false);
+                await cargarEmpleados();
+                await cargarEstadoActualizacion(id);
+            }
+
+            async function reenviarOtpActualizacion() {
+                const id = document.getElementById('idEmpleado').value;
+                const res = await apiFetch(`/api/empleados/${id}/actualizacion/reenviar-otp`, { method: 'POST' });
+                if (!res) return;
+                const data = await res.json();
+                const divOtp = document.getElementById('mensajeOtp');
+                divOtp.style.color = res.ok ? '#16a34a' : '#dc2626';
+                divOtp.textContent = data.mensaje || data.error;
+                await cargarEstadoActualizacion(id);
+            }
+
+            async function cargarEstadoActualizacion(id) {
+                const res = await apiFetch(`/api/empleados/${id}/actualizacion`);
+                if (!res || !res.ok) return;
+                const info = await res.json();
+
+                const panel = document.getElementById('panelFirmaActualizacion');
+                const detalle = document.getElementById('detalleCambioPendiente');
+                const tbody = document.getElementById('tablaFirmasActualizacion');
+
+                if (info.tienePendiente && info.datosPendientes) {
+                    const p = info.datosPendientes;
+                    detalle.textContent = `Pendiente de firma para ${p.nombres} ${p.apellidos} | Celular: ${p.celular} | Correo: ${p.correo || '-'} | Dirección: ${p.direccion || '-'}`;
+                    panel.style.display = 'block';
+                } else if (info.historialFirmas && info.historialFirmas.length > 0) {
+                    detalle.textContent = 'Sin cambios pendientes. Historial de firmas registradas:';
+                    panel.style.display = 'block';
+                } else {
+                    panel.style.display = 'none';
+                }
+
+                tbody.innerHTML = (info.historialFirmas || []).map(f => `
+                    <tr>
+                        <td>${f.firmante}</td>
+                        <td>${f.codigoOtp}</td>
+                        <td>${f.enviadoEl || ''}</td>
+                        <td>${f.firmadoEl || '-'}</td>
+                        <td><strong>${f.estado}</strong></td>
+                    </tr>
+                `).join('');
             }
 
             async function inactivar() {

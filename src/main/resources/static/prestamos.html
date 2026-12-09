@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FEM - Préstamos y Amortización</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        select { width: 100%; padding: 0.55rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; background: #fff; }
+        .checkbox-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.9rem; }
+        .checkbox-row input { width: auto; }
+        .checkbox-row label { margin: 0; font-weight: 500; cursor: pointer; }
+        .btn-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+        .btn-row .btn { margin-top: 0; }
+        .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.82rem; margin-top: 0; }
+        .badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: #e5e7eb; color: #374151; }
+        .badge.solicitado { background: #fef3c7; color: #92400e; }
+        .badge.aprobado { background: #dcfce7; color: #14532d; }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="container">
+            <h1>Fondo de Empleados FEM</h1>
+            <nav>
+                <a href="/empleados.html">Empleados</a>
+                <a href="/afiliaciones.html">Afiliación y Ahorro</a>
+                <a href="/prestamos.html" class="active">Préstamos</a>
+                <a href="/firmas.html">Firmas OTP</a>
+                <a href="#" onclick="cerrarSesion()">Cerrar Sesión</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="alerta" class="alerta oculto"></div>
+
+        <div class="grid-2">
+            <!-- RF-09, RF-10, RF-12: Solicitar / Simular préstamo -->
+            <section class="card">
+                <h2>Solicitar Préstamo (RF-09 a RF-12)</h2>
+                <form id="formPrestamo">
+                    <label for="prEmpleado">Empleado Solicitante</label>
+                    <select id="prEmpleado" required>
+                        <option value="">Cargando empleados...</option>
+                    </select>
+
+                    <label for="prTipo">Tipo de Préstamo</label>
+                    <select id="prTipo" required>
+                        <option value="">Cargando tipos...</option>
+                    </select>
+
+                    <label for="prMonto">Monto Solicitado ($ COP)</label>
+                    <input type="number" id="prMonto" step="0.01" min="1" placeholder="Ej: 5000000" required>
+
+                    <label for="prPlazo">Plazo (meses)</label>
+                    <input type="number" id="prPlazo" min="1" placeholder="Ej: 12" required>
+
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="prDescuentaNomina" checked>
+                        <label for="prDescuentaNomina">Descuento por nómina / libranza (RF-12)</label>
+                    </div>
+
+                    <div class="btn-row">
+                        <button type="button" id="btnSimular" class="btn btn-sec">Simular Cuota y Amortización</button>
+                        <button type="submit" class="btn">Enviar Solicitud</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- RF-08: Parametrizar tipos de préstamo -->
+            <section class="card">
+                <h2>Parametrizar Tipos de Préstamo (RF-08)</h2>
+                <form id="formTipoPrestamo">
+                    <label for="tpSelect">Línea de Crédito a Configurar</label>
+                    <select id="tpSelect" required>
+                        <option value="">Seleccione un tipo...</option>
+                    </select>
+
+                    <label for="tpNombre">Nombre</label>
+                    <input type="text" id="tpNombre" required>
+
+                    <label for="tpMontoMax">Monto Máximo ($ COP)</label>
+                    <input type="number" id="tpMontoMax" step="0.01" min="1" required>
+
+                    <label for="tpPlazoMax">Plazo Máximo (meses)</label>
+                    <input type="number" id="tpPlazoMax" min="1" required>
+
+                    <label for="tpTasa">Tasa de Interés Mensual (%)</label>
+                    <input type="number" id="tpTasa" step="0.01" min="0" required>
+
+                    <button type="submit" class="btn">Guardar Parámetros</button>
+                </form>
+            </section>
+        </div>
+
+        <!-- Resultado de simulación (RF-10 y RF-11) -->
+        <section id="panelResumenSimulacion" class="card oculto">
+            <h2>Resultado de Simulación y Capacidad de Endeudamiento (RN-03 / RN-05)</h2>
+            <div class="resumen-grid">
+                <div class="kpi">
+                    <span>Cuota Mensual Fija</span>
+                    <strong id="simCuota">$ 0</strong>
+                </div>
+                <div class="kpi">
+                    <span>Aporte + Cuotas Actuales</span>
+                    <strong id="simCompromisoPrevio">$ 0</strong>
+                </div>
+                <div class="kpi">
+                    <span>Compromiso Total con Préstamo</span>
+                    <strong id="simCompromisoTotal">$ 0</strong>
+                </div>
+                <div class="kpi">
+                    <span>Límite Máximo (50% Salario)</span>
+                    <strong id="simLimite">$ 0</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- RF-11: Plan de pagos (amortización) -->
+        <section id="panelPlanPagos" class="card oculto">
+            <div class="card-header">
+                <h2 id="tituloPlanPagos">Plan de Pagos (Tabla de Amortización)</h2>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cuota #</th>
+                        <th>Valor Cuota</th>
+                        <th>Interés</th>
+                        <th>Abono a Capital</th>
+                        <th>Saldo Restante</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaPlanPagos"></tbody>
+            </table>
+        </section>
+
+        <!-- Listado de préstamos solicitados / aprobados -->
+        <section class="card">
+            <div class="card-header">
+                <h2>Préstamos Registrados</h2>
+                <button type="button" id="btnRecargarPrestamos" class="btn btn-sec">Actualizar Lista</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Empleado</th>
+                        <th>Tipo</th>
+                        <th>Monto</th>
+                        <th>Plazo</th>
+                        <th>Tasa</th>
+                        <th>Cuota</th>
+                        <th>Libranza</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaPrestamos"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <script src="/js/prestamos.js"></script>
+</body>
+</html>

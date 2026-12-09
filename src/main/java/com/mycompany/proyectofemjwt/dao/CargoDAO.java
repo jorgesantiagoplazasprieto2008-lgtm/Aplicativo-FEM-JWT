@@ -30,7 +30,7 @@ public class CargoDAO {
     private static final String SQLBuscarPorId = "SELECT id_cargo, nombre, salario FROM cargo WHERE id_cargo = ?";
     private static final String SQLinsertar = "INSERT INTO cargo (nombre, salario) VALUES (?, ?)";
     private static final String SQLActualizar = "UPDATE cargo SET nombre = ?, salario = ? WHERE id_cargo = ?";
-    private static final String SQLExisteNombre = "SELECT COUNT (*) FROM WHERE LOWER(nombre) = LOWER(?) AND (? IS NULL OR id_cargo <> ?)";
+    private static final String SQLExisteNombre = "SELECT COUNT(*) FROM cargo WHERE LOWER(nombre) = LOWER(?) AND (? IS NULL OR id_cargo <> ?)";
 
     public List<Cargo> listarTodos(){
         List<Cargo> cargos = new ArrayList<>();
@@ -82,7 +82,7 @@ public class CargoDAO {
     
     public void actualizar (Cargo cargo){
         try(Connection conn = DatabaseConnection.getConnection();
-                PreparedStatement ps = conn.prepareCall(SQLActualizar)){
+                PreparedStatement ps = conn.prepareStatement(SQLActualizar)){
             ps.setString(1, cargo.getNombre());
             ps.setBigDecimal(2, cargo.getSalario());
             ps.setInt(3, cargo.getIdCargo());

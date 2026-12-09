@@ -19,18 +19,34 @@ public class DescuentoNomina {
     private BigDecimal valor;
     private String nombreEmpleado;
     private String documentoEmpleado;
+    private BigDecimal cuotaMensual;
 
     public DescuentoNomina() {
     }
 
-    public DescuentoNomina(Integer idDescuento, Integer idEmpleado, Integer idPrestamo, String periodo, String concepto, BigDecimal valor, String nombreEmpleado, String documentoEmpleado) {
+    public DescuentoNomina(Integer idDescuento, Integer idEmpleado, Integer idPrestamo, String periodo, String concepto, BigDecimal valor, String nombreEmpleado, String documentoEmpleado, BigDecimal cuotaMensual) {
         this.idDescuento = idDescuento;
         this.idEmpleado = idEmpleado;
         this.idPrestamo = idPrestamo;
         this.periodo = periodo;
         this.concepto = concepto;
-        this.valor = valor;       
+        this.valor = valor;
+        this.nombreEmpleado = nombreEmpleado;
+        this.documentoEmpleado = documentoEmpleado;
+        this.cuotaMensual = cuotaMensual;
     }
+
+    
+
+    public BigDecimal getCuotaMensual() {
+        return cuotaMensual;
+    }
+
+    public void setCuotaMensual(BigDecimal cuotaMensual) {
+        this.cuotaMensual = cuotaMensual;
+    }
+    
+    
 
     public Integer getIdDescuento() {
         return idDescuento;

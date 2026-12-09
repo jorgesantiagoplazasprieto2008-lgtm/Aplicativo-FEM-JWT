@@ -1,428 +1,510 @@
 <!DOCTYPE html>
 <html lang="es">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>FEM - Gestión de Empleados</title>
-        <style>
-            body {
-                font-family: system-ui, sans-serif;
-                background: #f8fafc;
-                margin: 0;
-                padding: 20px;
-                color: #1e293b;
-            }
-            header {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                background: #1e3a8a;
-                color: white;
-                padding: 1rem 1.5rem;
-                border-radius: 8px;
-                margin-bottom: 20px;
-            }
-            .container {
-                max-width: 1100px;
-                margin: 0 auto;
-            }
-            .card {
-                background: white;
-                padding: 1.5rem;
-                border-radius: 8px;
-                box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-                margin-bottom: 20px;
-            }
-            .grid {
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-                gap: 12px;
-            }
-            label {
-                display: block;
-                font-size: 0.85rem;
-                font-weight: 600;
-                margin-bottom: 4px;
-            }
-            input, select {
-                width: 100%;
-                padding: 8px;
-                border: 1px solid #cbd5e1;
-                border-radius: 6px;
-                box-sizing: border-box;
-            }
-            .acciones {
-                margin-top: 15px;
-                display: flex;
-                gap: 10px;
-                flex-wrap: wrap;
-            }
-            button {
-                padding: 8px 16px;
-                border: none;
-                border-radius: 6px;
-                cursor: pointer;
-                font-weight: 600;
-            }
-            .btn-primary {
-                background: #2563eb;
-                color: white;
-            }
-            .btn-warning {
-                background: #d97706;
-                color: white;
-            }
-            .btn-danger {
-                background: #dc2626;
-                color: white;
-            }
-            .btn-secondary {
-                background: #64748b;
-                color: white;
-            }
-            table {
-                width: 100%;
-                border-collapse: collapse;
-                margin-top: 15px;
-                font-size: 0.9rem;
-            }
-            th, td {
-                padding: 10px;
-                border-bottom: 1px solid #e2e8f0;
-                text-align: left;
-            }
-            th {
-                background: #f1f5f9;
-            }
-            tr:hover {
-                background: #f8fafc;
-                cursor: pointer;
-            }
-            .msg {
-                margin-top: 10px;
-                font-weight: 600;
-            }
-        </style>
-    </head>
-    <body>
-        <div class="container">
-            <header>
-                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-                    <a href="/afiliaciones.html" style="color: #bfdbfe;">Afiliación y Ahorro (Módulo 3.2)</a>
-                    <a href="/prestamos.html" style="color: #bfdbfe;">Préstamos (Módulo 3.3)</a>
-                    <a href="/firmas.html" style="color: #bfdbfe;">Firmas OTP (Módulo 3.5)</a>
-                    <a href="/nomina.html" style="color: #bfdbfe;">Nómina (Módulo 3.6)</a>
-                </div>
-                <div>
-                    <strong>FEM - Empleados y Cargos</strong>
-                    <div id="infoUsuario" style="font-size: 0.85rem; opacity: 0.9;"></div>
-                </div>
-                <button class="btn-danger" onclick="cerrarSesion()">Cerrar Sesión</button>
-            </header>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FEM · Empleados y Cargos</title>
 
-            <div class="card">
-                <h3>Datos del Empleado</h3>
-                <input type="hidden" id="idEmpleado">
-                <div class="grid">
-                    <div><label>Documento *</label><input type="text" id="documento"></div>
-                    <div><label>Nombres *</label><input type="text" id="nombres"></div>
-                    <div><label>Apellidos *</label><input type="text" id="apellidos"></div>
-                    <div><label>Celular (WhatsApp) *</label><input type="text" id="celular"></div>
-                    <div><label>Correo</label><input type="email" id="correo"></div>
-                    <div><label>Dirección</label><input type="text" id="direccion"></div>
-                    <div><label>Fecha Nacimiento *</label><input type="date" id="fechaNacimiento"></div>
-                    <div><label>Cargo *</label><select id="cargoId" onchange="sugerirSalario()"></select></div>
-                    <div><label>Salario *</label><input type="number" id="salario" step="0.01"></div>
-                </div>
-                <div class="acciones">
-                    <button class="btn-primary" onclick="registrar()">Registrar</button>
-                    <button class="btn-warning" onclick="actualizar()">Actualizar</button>
-                    <button class="btn-danger" onclick="inactivar()">Inactivar</button>
-                    <button class="btn-secondary" onclick="limpiar()">Limpiar</button>
-                </div>
-                <div id="mensaje" class="msg"></div>
-            </div>
-            <div class="card" id="panelFirmaActualizacion" style="display: none; border-left: 4px solid #d97706;">
-                <h3>Firma OTP para Actualización de Datos (Módulo 3.4)</h3>
-                <p id="detalleCambioPendiente" style="font-size: 0.9rem; color: #475569;"></p>
-                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px;">
-                    <input type="text" id="codigoOtpActualizacion" placeholder="Código OTP (6 dígitos)" maxlength="6" style="max-width: 220px;">
-                    <button class="btn-primary" onclick="confirmarActualizacionOtp()">Firmar y Aplicar Cambio</button>
-                    <button class="btn-warning" onclick="reenviarOtpActualizacion()">Reenviar Código</button>
-                </div>
-                <div id="mensajeOtp" class="msg"></div>
+    <!-- CSS base existente -->
+    <link rel="stylesheet" href="/css/styles.css">
 
-                <h4 style="margin-top: 15px; margin-bottom: 5px;">Historial de Firmas de Actualización</h4>
-                <table>
-                    <thead>
-                        <tr><th>Firmante</th><th>Código</th><th>Enviado</th><th>Firmado</th><th>Estado</th></tr>
-                    </thead>
-                    <tbody id="tablaFirmasActualizacion"></tbody>
-                </table>
-            </div>
-            <div class="card">
-                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                    <input type="text" id="buscar" placeholder="Buscar por documento o apellido..." style="max-width: 300px;">
-                    <button class="btn-primary" onclick="cargarEmpleados()">Buscar</button>
-                    <label style="display: flex; align-items: center; gap: 5px; margin: 0;">
-                        <input type="checkbox" id="incluirInactivos" onchange="cargarEmpleados()" style="width: auto;"> Mostrar inactivos
-                    </label>
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        fem: { 900:'#14532d', 700:'#166534', 500:'#15803d', 300:'#86efac', 50:'#f0fdf4' }
+                    },
+                    fontFamily: { sans: ['Segoe UI','system-ui','sans-serif'] }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased" data-role="admin">
+
+    <!-- ===================== TOPBAR ===================== -->
+    <header class="bg-fem-900 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between gap-4 flex-wrap">
+            <a href="/index.html" class="flex items-center gap-3 no-underline text-white">
+                <span class="w-9 h-9 rounded-lg bg-fem-300 text-fem-900 font-extrabold grid place-items-center">F</span>
+                <span class="text-lg font-bold tracking-tight">Fondo de Empleados FEM</span>
+            </a>
+
+            <nav class="flex items-center gap-1 text-sm font-medium" aria-label="Navegación principal">
+                <a href="/empleados.html" class="px-3 py-2 rounded-md bg-white/15 text-white no-underline" aria-current="page">Empleados</a>
+                <a href="/afiliaciones.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Afiliación y Ahorro</a>
+                <a href="/prestamos.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Préstamos</a>
+                <a href="/firmas.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Firmas OTP</a>
+                <a href="/nomina.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Nómina</a>
+            </nav>
+
+            <div class="flex items-center gap-3">
+                <div id="userBadge" class="hidden md:flex items-center gap-2 bg-white/10 rounded-full pl-1 pr-3 py-1">
+                    <span class="user-avatar w-7 h-7 rounded-full bg-fem-300 text-fem-900 grid place-items-center text-xs font-bold">?</span>
+                    <span class="text-sm leading-tight">
+                        <span id="userName" class="user-name font-semibold block">Invitado</span>
+                        <span id="userRole" class="user-role text-fem-300 text-xs block">—</span>
+                    </span>
                 </div>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th><th>Documento</th><th>Nombres</th><th>Apellidos</th>
-                            <th>Celular</th><th>Cargo</th><th>Salario</th><th>Estado</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tablaBody"></tbody>
-                </table>
+                <!-- infoUsuario conservado para compatibilidad con JS existente -->
+                <span id="infoUsuario" class="hidden text-xs text-fem-300"></span>
+                <a href="#" onclick="cerrarSesion()"
+                   class="btn-logout text-sm px-3 py-2 rounded-md border border-fem-300/40 text-fem-300 hover:bg-red-600 hover:text-white hover:border-red-600 transition no-underline">
+                    Cerrar sesión
+                </a>
             </div>
         </div>
+    </header>
 
-        <script>
-            const token = localStorage.getItem('jwt_token');
-            if (!token) {
-                window.location.href = '/index.html';
+    <!-- ===================== HEADER DE PÁGINA ===================== -->
+    <section class="page-header border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-6 py-6">
+            <h1 class="page-title text-2xl font-bold text-fem-900">Empleados y Cargos</h1>
+            <p class="page-subtitle text-slate-500 mt-1">Registra, consulta y actualiza la información de los empleados afiliados al fondo.</p>
+
+            <ol class="stepper mt-4">
+                <li class="active"><span class="step-num">1</span><span class="font-medium text-fem-900">Datos personales</span></li>
+                <li class="step-line"></li>
+                <li><span class="step-num">2</span><span>Verificación OTP</span></li>
+                <li class="step-line"></li>
+                <li><span class="step-num">3</span><span>Cambio aplicado</span></li>
+            </ol>
+        </div>
+    </section>
+
+    <main class="max-w-7xl mx-auto px-6 py-6 space-y-6">
+
+        <!-- ============ FORMULARIO ============ -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-semibold text-fem-900">Datos del empleado</h2>
+                    <p class="text-sm text-slate-500" id="modoFormulario">Nuevo registro</p>
+                </div>
+                <span id="badgeModo" class="badge badge-solicitado">Creación</span>
+            </div>
+
+            <!-- Input oculto conservado -->
+            <input type="hidden" id="idEmpleado">
+
+            <form class="px-6 py-5" onsubmit="return false;">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                        <label for="documento" class="block text-sm font-semibold text-slate-700 mb-1">Documento *</label>
+                        <input type="text" id="documento" required
+                               class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                    </div>
+                    <div>
+                        <label for="nombres" class="block text-sm font-semibold text-slate-700 mb-1">Nombres *</label>
+                        <input type="text" id="nombres" required
+                               class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                    </div>
+                    <div>
+                        <label for="apellidos" class="block text-sm font-semibold text-slate-700 mb-1">Apellidos *</label>
+                        <input type="text" id="apellidos" required
+                               class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                    </div>
+                    <div>
+                        <label for="celular" class="block text-sm font-semibold text-slate-700 mb-1">Celular (WhatsApp) *</label>
+                        <input type="text" id="celular" required placeholder="57XXXXXXXXX"
+                               class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                        <p class="text-xs text-slate-500 mt-1">Aquí se envían los códigos OTP.</p>
+                    </div>
+                    <div>
+                        <label for="correo" class="block text-sm font-semibold text-slate-700 mb-1">Correo</label>
+                        <input type="email" id="correo"
+                               class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                    </div>
+                    <div>
+                        <label for="direccion" class="block text-sm font-semibold text-slate-700 mb-1">Dirección</label>
+                        <input type="text" id="direccion"
+                               class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                    </div>
+                    <div>
+                        <label for="fechaNacimiento" class="block text-sm font-semibold text-slate-700 mb-1">Fecha de nacimiento *</label>
+                        <input type="date" id="fechaNacimiento" required
+                               class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                    </div>
+                    <div>
+                        <label for="cargoId" class="block text-sm font-semibold text-slate-700 mb-1">Cargo *</label>
+                        <select id="cargoId" onchange="sugerirSalario()" required
+                                class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition"></select>
+                    </div>
+                    <div>
+                        <label for="salario" class="block text-sm font-semibold text-slate-700 mb-1">Salario *</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span>
+                            <input type="number" id="salario" step="0.01" required
+                                   class="w-full pl-7 pr-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 pt-5 mt-5 border-t border-slate-100">
+                    <button type="button" class="btn-primary px-4 py-2 rounded-lg bg-fem-700 hover:bg-fem-500 text-white font-semibold shadow-sm transition" onclick="registrar()">Registrar</button>
+                    <button type="button" class="btn-warning px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold shadow-sm transition" onclick="actualizar()">Actualizar</button>
+                    <button type="button" class="btn-danger px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold shadow-sm transition" onclick="inactivar()">Inactivar</button>
+                    <button type="button" class="btn-secondary px-4 py-2 rounded-lg bg-slate-600 hover:bg-slate-700 text-white font-semibold shadow-sm transition" onclick="limpiar()">Limpiar</button>
+                    <div id="mensaje" class="msg text-sm font-semibold ml-auto" role="status" aria-live="polite"></div>
+                </div>
+            </form>
+        </section>
+
+        <!-- ============ PANEL FIRMA OTP ============ -->
+        <section id="panelFirmaActualizacion" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hidden">
+            <div class="px-6 py-4 border-b border-amber-100 bg-amber-50 flex items-center gap-3">
+                <span class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 grid place-items-center font-bold">OTP</span>
+                <div>
+                    <h2 class="text-lg font-semibold text-amber-800">Firma por código OTP para actualización</h2>
+                    <p class="text-sm text-amber-700">El cambio no se aplica hasta que el empleado firme con un código válido.</p>
+                </div>
+            </div>
+
+            <div class="px-6 py-5">
+                <p id="detalleCambioPendiente" class="text-sm text-slate-600 mb-4"></p>
+
+                <div class="flex flex-wrap items-end gap-3">
+                    <div>
+                        <label for="codigoOtpActualizacion" class="block text-sm font-semibold text-slate-700 mb-1">Código OTP (6 dígitos)</label>
+                        <input type="text" id="codigoOtpActualizacion" maxlength="6" inputmode="numeric" pattern="\d{6}"
+                               placeholder="000000"
+                               class="otp-input w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                    </div>
+                    <button type="button" class="btn-primary px-4 py-2 rounded-lg bg-fem-700 hover:bg-fem-500 text-white font-semibold shadow-sm transition" onclick="confirmarActualizacionOtp()">Firmar y aplicar cambio</button>
+                    <button type="button" class="btn-warning px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold shadow-sm transition" onclick="reenviarOtpActualizacion()">Reenviar código</button>
+                    <div id="mensajeOtp" class="msg text-sm font-semibold" role="status" aria-live="polite"></div>
+                </div>
+
+                <h3 class="mt-6 mb-2 text-sm font-semibold text-fem-900">Historial de firmas de actualización</h3>
+                <div class="overflow-x-auto rounded-lg border border-slate-200">
+                    <table class="w-full text-sm">
+                        <thead class="bg-slate-50 text-slate-600">
+                            <tr>
+                                <th class="text-left px-3 py-2 font-semibold">Firmante</th>
+                                <th class="text-left px-3 py-2 font-semibold">Código</th>
+                                <th class="text-left px-3 py-2 font-semibold">Enviado</th>
+                                <th class="text-left px-3 py-2 font-semibold">Firmado</th>
+                                <th class="text-left px-3 py-2 font-semibold">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaFirmasActualizacion" class="divide-y divide-slate-100">
+                            <tr><td colspan="5" class="px-3 py-6 text-center text-slate-400">Sin historial de firmas.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ TABLA EMPLEADOS ============ -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+                <div>
+                    <h2 class="text-lg font-semibold text-fem-900">Listado de empleados</h2>
+                    <p class="text-sm text-slate-500">Selecciona una fila para cargar los datos en el formulario.</p>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <input type="text" id="buscar" placeholder="Buscar por documento o apellido…"
+                           class="px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none">
+                    <button type="button" class="btn-primary px-3 py-2 rounded-lg bg-fem-700 hover:bg-fem-500 text-white text-sm font-semibold shadow-sm transition" onclick="cargarEmpleados()">Buscar</button>
+                    <label class="inline-flex items-center gap-2 text-sm text-slate-600 font-medium cursor-pointer select-none">
+                        <input type="checkbox" id="incluirInactivos" onchange="cargarEmpleados()" class="accent-fem-700">
+                        Mostrar inactivos
+                    </label>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-slate-50 text-slate-600">
+                        <tr>
+                            <th class="text-left px-4 py-3 font-semibold">ID</th>
+                            <th class="text-left px-4 py-3 font-semibold">Documento</th>
+                            <th class="text-left px-4 py-3 font-semibold">Nombres</th>
+                            <th class="text-left px-4 py-3 font-semibold">Apellidos</th>
+                            <th class="text-left px-4 py-3 font-semibold">Celular</th>
+                            <th class="text-left px-4 py-3 font-semibold">Cargo</th>
+                            <th class="text-right px-4 py-3 font-semibold">Salario</th>
+                            <th class="text-left px-4 py-3 font-semibold">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaBody" class="divide-y divide-slate-100">
+                        <tr><td colspan="8" class="px-4 py-10 text-center text-slate-400">Cargando empleados…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="px-6 py-3 border-t border-slate-100 text-xs text-slate-500 flex justify-between">
+                <span>Total: <strong id="contadorEmpleados">0</strong> registros</span>
+                <span>Los registros no se eliminan (RN-10).</span>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================== TOASTS ===================== -->
+    <div id="toasts" class="fixed bottom-5 right-5 space-y-2 z-50" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- ===================== SCRIPT ORIGINAL CONSERVADO ===================== -->
+    <script>
+        const token = localStorage.getItem('jwt_token');
+        if (!token) {
+            window.location.href = '/index.html';
+        }
+
+        document.getElementById('infoUsuario').textContent =
+                `${localStorage.getItem('usuario_nombre')} (${localStorage.getItem('usuario_cargo')})`;
+
+        let cargosLista = [];
+        let empleadosLista = [];
+
+        function headersAuth() {
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token
+            };
+        }
+
+        async function apiFetch(url, options = {}) {
+            const res = await fetch(url, {...options, headers: headersAuth()});
+            if (res.status === 401) {
+                cerrarSesion();
+                return null;
             }
+            return res;
+        }
 
-            document.getElementById('infoUsuario').textContent =
-                    `${localStorage.getItem('usuario_nombre')} (${localStorage.getItem('usuario_cargo')})`;
+        async function cargarCargos() {
+            const res = await apiFetch('/api/cargos');
+            if (!res) return;
+            cargosLista = await res.json();
+            const select = document.getElementById('cargoId');
+            select.innerHTML = cargosLista.map(c => `<option value="${c.idCargo}">${c.nombre}</option>`).join('');
+            sugerirSalario();
+        }
 
-            let cargosLista = [];
-            let empleadosLista = [];
+        function sugerirSalario() {
+            if (document.getElementById('idEmpleado').value) return;
+            const id = Number(document.getElementById('cargoId').value);
+            const cargo = cargosLista.find(c => c.idCargo === id);
+            if (cargo) document.getElementById('salario').value = cargo.salario;
+        }
 
-            function headersAuth() {
-                return {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + token
-                };
-            }
+        async function cargarEmpleados() {
+            const criterio = encodeURIComponent(document.getElementById('buscar').value.trim());
+            const inactivos = document.getElementById('incluirInactivos').checked;
+            const res = await apiFetch(`/api/empleados?criterio=${criterio}&incluirInactivos=${inactivos}`);
+            if (!res) return;
+            empleadosLista = await res.json();
 
-            async function apiFetch(url, options = {}) {
-                const res = await fetch(url, {...options, headers: headersAuth()});
-                if (res.status === 401) {
-                    cerrarSesion();
-                    return null;
-                }
-                return res;
-            }
-
-            async function cargarCargos() {
-                const res = await apiFetch('/api/cargos');
-                if (!res)
-                    return;
-                cargosLista = await res.json();
-                const select = document.getElementById('cargoId');
-                select.innerHTML = cargosLista.map(c => `<option value="${c.idCargo}">${c.nombre}</option>`).join('');
-                sugerirSalario();
-            }
-
-            function sugerirSalario() {
-                if (document.getElementById('idEmpleado').value)
-                    return;
-                const id = Number(document.getElementById('cargoId').value);
-                const cargo = cargosLista.find(c => c.idCargo === id);
-                if (cargo)
-                    document.getElementById('salario').value = cargo.salario;
-            }
-
-            async function cargarEmpleados() {
-                const criterio = encodeURIComponent(document.getElementById('buscar').value.trim());
-                const inactivos = document.getElementById('incluirInactivos').checked;
-                const res = await apiFetch(`/api/empleados?criterio=${criterio}&incluirInactivos=${inactivos}`);
-                if (!res)
-                    return;
-                empleadosLista = await res.json();
-
-                const tbody = document.getElementById('tablaBody');
+            const tbody = document.getElementById('tablaBody');
+            if (empleadosLista.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-10 text-center text-slate-400">No se encontraron empleados.</td></tr>`;
+            } else {
                 tbody.innerHTML = empleadosLista.map(e => `
-                    <tr onclick="seleccionar(${e.idEmpleado})">
-                        <td>${e.idEmpleado}</td>
-                        <td>${e.documento}</td>
-                        <td>${e.nombres}</td>
-                        <td>${e.apellidos}</td>
-                        <td>${e.celular}</td>
-                        <td>${e.nombreCargo || ''}</td>
-                        <td>$${Number(e.salario).toLocaleString('es-CO')}</td>
-                        <td>${e.activo ? 'Activo' : 'Inactivo'}</td>
+                    <tr class="hover:bg-fem-50 cursor-pointer transition" onclick="seleccionar(${e.idEmpleado})">
+                        <td class="px-4 py-3">${e.idEmpleado}</td>
+                        <td class="px-4 py-3">${e.documento}</td>
+                        <td class="px-4 py-3">${e.nombres}</td>
+                        <td class="px-4 py-3">${e.apellidos}</td>
+                        <td class="px-4 py-3">${e.celular}</td>
+                        <td class="px-4 py-3">${e.nombreCargo || ''}</td>
+                        <td class="px-4 py-3 text-right">$${Number(e.salario).toLocaleString('es-CO')}</td>
+                        <td class="px-4 py-3">${e.activo
+                            ? '<span class="badge badge-aprobado">Activo</span>'
+                            : '<span class="badge badge-vencido">Inactivo</span>'}</td>
                     </tr>
                 `).join('');
             }
+            const contador = document.getElementById('contadorEmpleados');
+            if (contador) contador.textContent = empleadosLista.length;
+        }
 
-            function seleccionar(id) {
-                const e = empleadosLista.find(emp => emp.idEmpleado === id);
-                if (!e)
-                    return;
-                document.getElementById('idEmpleado').value = e.idEmpleado;
-                document.getElementById('documento').value = e.documento;
-                document.getElementById('nombres').value = e.nombres;
-                document.getElementById('apellidos').value = e.apellidos;
-                document.getElementById('celular').value = e.celular;
-                document.getElementById('correo').value = e.correo || '';
-                document.getElementById('direccion').value = e.direccion || '';
-                document.getElementById('fechaNacimiento').value = e.fechaNacimiento || '';
-                document.getElementById('cargoId').value = e.cargoId;
-                document.getElementById('salario').value = e.salario;
-                cargarEstadoActualizacion(id);
+        function seleccionar(id) {
+            const e = empleadosLista.find(emp => emp.idEmpleado === id);
+            if (!e) return;
+            document.getElementById('idEmpleado').value = e.idEmpleado;
+            document.getElementById('documento').value = e.documento;
+            document.getElementById('nombres').value = e.nombres;
+            document.getElementById('apellidos').value = e.apellidos;
+            document.getElementById('celular').value = e.celular;
+            document.getElementById('correo').value = e.correo || '';
+            document.getElementById('direccion').value = e.direccion || '';
+            document.getElementById('fechaNacimiento').value = e.fechaNacimiento || '';
+            document.getElementById('cargoId').value = e.cargoId;
+            document.getElementById('salario').value = e.salario;
+
+            // Marcar modo edición
+            const badge = document.getElementById('badgeModo');
+            const modo = document.getElementById('modoFormulario');
+            if (badge) { badge.textContent = 'Edición'; badge.className = 'badge badge-pendiente'; }
+            if (modo) modo.textContent = `Editando empleado #${e.idEmpleado}`;
+
+            cargarEstadoActualizacion(id);
+        }
+
+        function obtenerDatosFormulario() {
+            return {
+                documento: document.getElementById('documento').value.trim(),
+                nombres: document.getElementById('nombres').value.trim(),
+                apellidos: document.getElementById('apellidos').value.trim(),
+                celular: document.getElementById('celular').value.trim(),
+                correo: document.getElementById('correo').value.trim(),
+                direccion: document.getElementById('direccion').value.trim(),
+                fechaNacimiento: document.getElementById('fechaNacimiento').value,
+                cargoId: Number(document.getElementById('cargoId').value),
+                salario: Number(document.getElementById('salario').value)
+            };
+        }
+
+        async function registrar() {
+            const res = await apiFetch('/api/empleados', {
+                method: 'POST',
+                body: JSON.stringify(obtenerDatosFormulario())
+            });
+            await manejarRespuesta(res, 'Empleado registrado correctamente.');
+        }
+
+        async function actualizar() {
+            const id = document.getElementById('idEmpleado').value;
+            if (!id) return mostrarMensaje('Seleccione un empleado de la tabla.', true);
+
+            const res = await apiFetch(`/api/empleados/${id}/actualizacion/solicitar`, {
+                method: 'POST',
+                body: JSON.stringify(obtenerDatosFormulario())
+            });
+            if (!res) return;
+            const data = await res.json();
+            if (!res.ok) {
+                mostrarMensaje(data.error || 'Error al solicitar actualización.', true);
+                return;
             }
+            mostrarMensaje(data.mensaje, false);
+            document.getElementById('mensajeOtp').textContent = '';
+            await cargarEstadoActualizacion(id);
+        }
 
-            function obtenerDatosFormulario() {
-                return {
-                    documento: document.getElementById('documento').value.trim(),
-                    nombres: document.getElementById('nombres').value.trim(),
-                    apellidos: document.getElementById('apellidos').value.trim(),
-                    celular: document.getElementById('celular').value.trim(),
-                    correo: document.getElementById('correo').value.trim(),
-                    direccion: document.getElementById('direccion').value.trim(),
-                    fechaNacimiento: document.getElementById('fechaNacimiento').value,
-                    cargoId: Number(document.getElementById('cargoId').value),
-                    salario: Number(document.getElementById('salario').value)
-                };
-            }
-
-            async function registrar() {
-                const res = await apiFetch('/api/empleados', {
-                    method: 'POST',
-                    body: JSON.stringify(obtenerDatosFormulario())
-                });
-                await manejarRespuesta(res, 'Empleado registrado correctamente.');
-            }
-
-                        async function actualizar() {
-                const id = document.getElementById('idEmpleado').value;
-                if (!id)
-                    return mostrarMensaje('Seleccione un empleado de la tabla.', true);
-
-                const res = await apiFetch(`/api/empleados/${id}/actualizacion/solicitar`, {
-                    method: 'POST',
-                    body: JSON.stringify(obtenerDatosFormulario())
-                });
-                if (!res) return;
-                const data = await res.json();
-                if (!res.ok) {
-                    mostrarMensaje(data.error || 'Error al solicitar actualización.', true);
-                    return;
-                }
-                mostrarMensaje(data.mensaje, false);
-                document.getElementById('mensajeOtp').textContent = '';
+        async function confirmarActualizacionOtp() {
+            const id = document.getElementById('idEmpleado').value;
+            const codigo = document.getElementById('codigoOtpActualizacion').value.trim();
+            const res = await apiFetch(`/api/empleados/${id}/actualizacion/confirmar`, {
+                method: 'POST',
+                body: JSON.stringify({ codigo })
+            });
+            if (!res) return;
+            const data = await res.json();
+            const divOtp = document.getElementById('mensajeOtp');
+            if (!res.ok) {
+                divOtp.style.color = '#dc2626';
+                divOtp.textContent = data.error || 'No se pudo validar el código.';
                 await cargarEstadoActualizacion(id);
+                return;
+            }
+            divOtp.style.color = '#16a34a';
+            divOtp.textContent = data.mensaje;
+            document.getElementById('codigoOtpActualizacion').value = '';
+            mostrarMensaje(data.mensaje, false);
+            await cargarEmpleados();
+            await cargarEstadoActualizacion(id);
+        }
+
+        async function reenviarOtpActualizacion() {
+            const id = document.getElementById('idEmpleado').value;
+            const res = await apiFetch(`/api/empleados/${id}/actualizacion/reenviar-otp`, { method: 'POST' });
+            if (!res) return;
+            const data = await res.json();
+            const divOtp = document.getElementById('mensajeOtp');
+            divOtp.style.color = res.ok ? '#16a34a' : '#dc2626';
+            divOtp.textContent = data.mensaje || data.error;
+            await cargarEstadoActualizacion(id);
+        }
+
+        async function cargarEstadoActualizacion(id) {
+            const res = await apiFetch(`/api/empleados/${id}/actualizacion`);
+            if (!res || !res.ok) return;
+            const info = await res.json();
+
+            const panel = document.getElementById('panelFirmaActualizacion');
+            const detalle = document.getElementById('detalleCambioPendiente');
+            const tbody = document.getElementById('tablaFirmasActualizacion');
+
+            if (info.tienePendiente && info.datosPendientes) {
+                const p = info.datosPendientes;
+                detalle.textContent = `Pendiente de firma para ${p.nombres} ${p.apellidos} | Celular: ${p.celular} | Correo: ${p.correo || '-'} | Dirección: ${p.direccion || '-'}`;
+                panel.classList.remove('hidden');
+            } else if (info.historialFirmas && info.historialFirmas.length > 0) {
+                detalle.textContent = 'Sin cambios pendientes. Historial de firmas registradas:';
+                panel.classList.remove('hidden');
+            } else {
+                panel.classList.add('hidden');
             }
 
-            async function confirmarActualizacionOtp() {
-                const id = document.getElementById('idEmpleado').value;
-                const codigo = document.getElementById('codigoOtpActualizacion').value.trim();
-                const res = await apiFetch(`/api/empleados/${id}/actualizacion/confirmar`, {
-                    method: 'POST',
-                    body: JSON.stringify({ codigo })
-                });
-                if (!res) return;
-                const data = await res.json();
-                const divOtp = document.getElementById('mensajeOtp');
-                if (!res.ok) {
-                    divOtp.style.color = '#dc2626';
-                    divOtp.textContent = data.error || 'No se pudo validar el código.';
-                    await cargarEstadoActualizacion(id);
-                    return;
-                }
-                divOtp.style.color = '#16a34a';
-                divOtp.textContent = data.mensaje;
-                document.getElementById('codigoOtpActualizacion').value = '';
-                mostrarMensaje(data.mensaje, false);
-                await cargarEmpleados();
-                await cargarEstadoActualizacion(id);
-            }
-
-            async function reenviarOtpActualizacion() {
-                const id = document.getElementById('idEmpleado').value;
-                const res = await apiFetch(`/api/empleados/${id}/actualizacion/reenviar-otp`, { method: 'POST' });
-                if (!res) return;
-                const data = await res.json();
-                const divOtp = document.getElementById('mensajeOtp');
-                divOtp.style.color = res.ok ? '#16a34a' : '#dc2626';
-                divOtp.textContent = data.mensaje || data.error;
-                await cargarEstadoActualizacion(id);
-            }
-
-            async function cargarEstadoActualizacion(id) {
-                const res = await apiFetch(`/api/empleados/${id}/actualizacion`);
-                if (!res || !res.ok) return;
-                const info = await res.json();
-
-                const panel = document.getElementById('panelFirmaActualizacion');
-                const detalle = document.getElementById('detalleCambioPendiente');
-                const tbody = document.getElementById('tablaFirmasActualizacion');
-
-                if (info.tienePendiente && info.datosPendientes) {
-                    const p = info.datosPendientes;
-                    detalle.textContent = `Pendiente de firma para ${p.nombres} ${p.apellidos} | Celular: ${p.celular} | Correo: ${p.correo || '-'} | Dirección: ${p.direccion || '-'}`;
-                    panel.style.display = 'block';
-                } else if (info.historialFirmas && info.historialFirmas.length > 0) {
-                    detalle.textContent = 'Sin cambios pendientes. Historial de firmas registradas:';
-                    panel.style.display = 'block';
-                } else {
-                    panel.style.display = 'none';
-                }
-
-                tbody.innerHTML = (info.historialFirmas || []).map(f => `
+            if (info.historialFirmas && info.historialFirmas.length > 0) {
+                tbody.innerHTML = info.historialFirmas.map(f => `
                     <tr>
-                        <td>${f.firmante}</td>
-                        <td>${f.codigoOtp}</td>
-                        <td>${f.enviadoEl || ''}</td>
-                        <td>${f.firmadoEl || '-'}</td>
-                        <td><strong>${f.estado}</strong></td>
+                        <td class="px-3 py-2">${f.firmante}</td>
+                        <td class="px-3 py-2 fem-mono">${f.codigoOtp}</td>
+                        <td class="px-3 py-2 text-slate-500">${f.enviadoEl || ''}</td>
+                        <td class="px-3 py-2 text-slate-500">${f.firmadoEl || '-'}</td>
+                        <td class="px-3 py-2"><span class="badge badge-${f.estado}">${f.estado}</span></td>
                     </tr>
                 `).join('');
+            } else {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-3 py-6 text-center text-slate-400">Sin historial de firmas.</td></tr>`;
             }
+        }
 
-            async function inactivar() {
-                const id = document.getElementById('idEmpleado').value;
-                if (!id)
-                    return mostrarMensaje('Seleccione un empleado de la tabla.', true);
-                if (!confirm('¿Está seguro de inactivar este empleado?'))
-                    return;
-                const res = await apiFetch(`/api/empleados/${id}/inactivar`, {method: 'PATCH'});
-                await manejarRespuesta(res, 'Empleado inactivado correctamente.');
+        async function inactivar() {
+            const id = document.getElementById('idEmpleado').value;
+            if (!id) return mostrarMensaje('Seleccione un empleado de la tabla.', true);
+            if (!confirm('¿Está seguro de inactivar este empleado?')) return;
+            const res = await apiFetch(`/api/empleados/${id}/inactivar`, {method: 'PATCH'});
+            await manejarRespuesta(res, 'Empleado inactivado correctamente.');
+        }
+
+        async function manejarRespuesta(res, exitoMsg) {
+            if (!res) return;
+            const data = await res.json();
+            if (!res.ok) {
+                mostrarMensaje(data.error || 'Ocurrió un error.', true);
+                return;
             }
-
-            async function manejarRespuesta(res, exitoMsg) {
-                if (!res)
-                    return;
-                const data = await res.json();
-                if (!res.ok) {
-                    mostrarMensaje(data.error || 'Ocurrió un error.', true);
-                    return;
-                }
-                mostrarMensaje(exitoMsg, false);
-                limpiar();
-                cargarEmpleados();
-            }
-
-            function mostrarMensaje(texto, esError) {
-                const div = document.getElementById('mensaje');
-                div.style.color = esError ? '#dc2626' : '#16a34a';
-                div.textContent = texto;
-            }
-
-            function limpiar() {
-                document.getElementById('idEmpleado').value = '';
-                document.getElementById('documento').value = '';
-                document.getElementById('nombres').value = '';
-                document.getElementById('apellidos').value = '';
-                document.getElementById('celular').value = '';
-                document.getElementById('correo').value = '';
-                document.getElementById('direccion').value = '';
-                document.getElementById('fechaNacimiento').value = '';
-                sugerirSalario();
-            }
-
-            function cerrarSesion() {
-                localStorage.clear();
-                window.location.href = '/index.html';
-            }
-
-            cargarCargos();
+            mostrarMensaje(exitoMsg, false);
+            limpiar();
             cargarEmpleados();
-        </script>
-    </body>
+        }
+
+        function mostrarMensaje(texto, esError) {
+            const div = document.getElementById('mensaje');
+            div.style.color = esError ? '#dc2626' : '#16a34a';
+            div.textContent = texto;
+        }
+
+        function limpiar() {
+            document.getElementById('idEmpleado').value = '';
+            document.getElementById('documento').value = '';
+            document.getElementById('nombres').value = '';
+            document.getElementById('apellidos').value = '';
+            document.getElementById('celular').value = '';
+            document.getElementById('correo').value = '';
+            document.getElementById('direccion').value = '';
+            document.getElementById('fechaNacimiento').value = '';
+            sugerirSalario();
+
+            const badge = document.getElementById('badgeModo');
+            const modo = document.getElementById('modoFormulario');
+            if (badge) { badge.textContent = 'Creación'; badge.className = 'badge badge-solicitado'; }
+            if (modo) modo.textContent = 'Nuevo registro';
+        }
+
+        function cerrarSesion() {
+            localStorage.clear();
+            window.location.href = '/index.html';
+        }
+
+        cargarCargos();
+        cargarEmpleados();
+    </script>
+</body>
 </html>

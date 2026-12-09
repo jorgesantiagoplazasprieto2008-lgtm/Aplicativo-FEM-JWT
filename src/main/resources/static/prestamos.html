@@ -3,166 +3,308 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FEM - Préstamos y Amortización</title>
+    <title>FEM · Préstamos y Amortización</title>
+
     <link rel="stylesheet" href="/css/styles.css">
-    <style>
-        select { width: 100%; padding: 0.55rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; background: #fff; }
-        .checkbox-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.9rem; }
-        .checkbox-row input { width: auto; }
-        .checkbox-row label { margin: 0; font-weight: 500; cursor: pointer; }
-        .btn-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
-        .btn-row .btn { margin-top: 0; }
-        .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.82rem; margin-top: 0; }
-        .badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: #e5e7eb; color: #374151; }
-        .badge.solicitado { background: #fef3c7; color: #92400e; }
-        .badge.aprobado { background: #dcfce7; color: #14532d; }
-    </style>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        fem: { 900:'#14532d', 700:'#166534', 500:'#15803d', 300:'#86efac', 50:'#f0fdf4' }
+                    },
+                    fontFamily: { sans: ['Segoe UI','system-ui','sans-serif'] }
+                }
+            }
+        };
+    </script>
 </head>
-<body>
-    <header class="topbar">
-        <div class="container">
-            <h1>Fondo de Empleados FEM</h1>
-            <nav>
-                <a href="/empleados.html">Empleados</a>
-                <a href="/afiliaciones.html">Afiliación y Ahorro</a>
-                <a href="/prestamos.html" class="active">Préstamos</a>
-                <a href="/firmas.html">Firmas OTP</a>
-                <a href="/nomina.html">Nómina</a>
-                <a href="#" onclick="cerrarSesion()">Cerrar Sesión</a>
+<body class="bg-slate-100 text-slate-800 antialiased" data-role="admin">
+
+    <!-- ===================== TOPBAR ===================== -->
+    <header class="bg-fem-900 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between gap-4 flex-wrap">
+            <a href="/index.html" class="flex items-center gap-3 no-underline text-white">
+                <span class="w-9 h-9 rounded-lg bg-fem-300 text-fem-900 font-extrabold grid place-items-center">F</span>
+                <span class="text-lg font-bold tracking-tight">Fondo de Empleados FEM</span>
+            </a>
+
+            <nav class="flex items-center gap-1 text-sm font-medium" aria-label="Navegación principal">
+                <a href="/empleados.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Empleados</a>
+                <a href="/afiliaciones.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Afiliación y Ahorro</a>
+                <a href="/prestamos.html" class="px-3 py-2 rounded-md bg-white/15 text-white no-underline" aria-current="page">Préstamos</a>
+                <a href="/firmas.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Firmas OTP</a>
+                <a href="/nomina.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Nómina</a>
             </nav>
+
+            <div class="flex items-center gap-3">
+                <div id="userBadge" class="hidden md:flex items-center gap-2 bg-white/10 rounded-full pl-1 pr-3 py-1">
+                    <span class="user-avatar w-7 h-7 rounded-full bg-fem-300 text-fem-900 grid place-items-center text-xs font-bold">?</span>
+                    <span class="text-sm leading-tight">
+                        <span id="userName" class="user-name font-semibold block">Invitado</span>
+                        <span id="userRole" class="user-role text-fem-300 text-xs block">—</span>
+                    </span>
+                </div>
+                <a href="#" onclick="cerrarSesion()"
+                   class="btn-logout text-sm px-3 py-2 rounded-md border border-fem-300/40 text-fem-300 hover:bg-red-600 hover:text-white hover:border-red-600 transition no-underline">
+                    Cerrar sesión
+                </a>
+            </div>
         </div>
     </header>
 
-    <main class="container">
-        <div id="alerta" class="alerta oculto"></div>
+    <!-- ===================== HEADER DE PÁGINA ===================== -->
+    <section class="page-header border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-6 py-6">
+            <h1 class="page-title text-2xl font-bold text-fem-900">Préstamos y amortización</h1>
+            <p class="page-subtitle text-slate-500 mt-1">Solicita préstamos, valida la capacidad de endeudamiento y consulta el plan de pagos.</p>
 
-        <div class="grid-2">
-            <!-- RF-09, RF-10, RF-12: Solicitar / Simular préstamo -->
-            <section class="card">
-                <h2>Solicitar Préstamo (RF-09 a RF-12)</h2>
-                <form id="formPrestamo">
-                    <label for="prEmpleado">Empleado Solicitante</label>
-                    <select id="prEmpleado" required>
-                        <option value="">Cargando empleados...</option>
-                    </select>
-
-                    <label for="prTipo">Tipo de Préstamo</label>
-                    <select id="prTipo" required>
-                        <option value="">Cargando tipos...</option>
-                    </select>
-
-                    <label for="prMonto">Monto Solicitado ($ COP)</label>
-                    <input type="number" id="prMonto" step="0.01" min="1" placeholder="Ej: 5000000" required>
-
-                    <label for="prPlazo">Plazo (meses)</label>
-                    <input type="number" id="prPlazo" min="1" placeholder="Ej: 12" required>
-
-                    <div class="checkbox-row">
-                        <input type="checkbox" id="prDescuentaNomina" checked>
-                        <label for="prDescuentaNomina">Descuento por nómina / libranza (RF-12)</label>
-                    </div>
-
-                    <div class="btn-row">
-                        <button type="button" id="btnSimular" class="btn btn-sec">Simular Cuota y Amortización</button>
-                        <button type="submit" class="btn">Enviar Solicitud</button>
-                    </div>
-                </form>
-            </section>
-
-            <!-- RF-08: Parametrizar tipos de préstamo -->
-            <section class="card">
-                <h2>Parametrizar Tipos de Préstamo (RF-08)</h2>
-                <form id="formTipoPrestamo">
-                    <label for="tpSelect">Línea de Crédito a Configurar</label>
-                    <select id="tpSelect" required>
-                        <option value="">Seleccione un tipo...</option>
-                    </select>
-
-                    <label for="tpNombre">Nombre</label>
-                    <input type="text" id="tpNombre" required>
-
-                    <label for="tpMontoMax">Monto Máximo ($ COP)</label>
-                    <input type="number" id="tpMontoMax" step="0.01" min="1" required>
-
-                    <label for="tpPlazoMax">Plazo Máximo (meses)</label>
-                    <input type="number" id="tpPlazoMax" min="1" required>
-
-                    <label for="tpTasa">Tasa de Interés Mensual (%)</label>
-                    <input type="number" id="tpTasa" step="0.01" min="0" required>
-
-                    <button type="submit" class="btn">Guardar Parámetros</button>
-                </form>
-            </section>
+            <ol class="stepper mt-4">
+                <li class="active"><span class="step-num">1</span><span class="font-medium text-fem-900">Solicitar</span></li>
+                <li class="step-line"></li>
+                <li><span class="step-num">2</span><span>Simular</span></li>
+                <li class="step-line"></li>
+                <li><span class="step-num">3</span><span>Enviar solicitud</span></li>
+                <li class="step-line"></li>
+                <li><span class="step-num">4</span><span>Firma OTP</span></li>
+            </ol>
         </div>
+    </section>
 
-        <!-- Resultado de simulación (RF-10 y RF-11) -->
-        <section id="panelResumenSimulacion" class="card oculto">
-            <h2>Resultado de Simulación y Capacidad de Endeudamiento (RN-03 / RN-05)</h2>
-            <div class="resumen-grid">
-                <div class="kpi">
-                    <span>Cuota Mensual Fija</span>
-                    <strong id="simCuota">$ 0</strong>
-                </div>
-                <div class="kpi">
-                    <span>Aporte + Cuotas Actuales</span>
-                    <strong id="simCompromisoPrevio">$ 0</strong>
-                </div>
-                <div class="kpi">
-                    <span>Compromiso Total con Préstamo</span>
-                    <strong id="simCompromisoTotal">$ 0</strong>
-                </div>
-                <div class="kpi">
-                    <span>Límite Máximo (50% Salario)</span>
-                    <strong id="simLimite">$ 0</strong>
-                </div>
-            </div>
-        </section>
+    <main class="max-w-7xl mx-auto px-6 py-6 space-y-6">
 
-        <!-- RF-11: Plan de pagos (amortización) -->
-        <section id="panelPlanPagos" class="card oculto">
-            <div class="card-header">
-                <h2 id="tituloPlanPagos">Plan de Pagos (Tabla de Amortización)</h2>
-            </div>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Cuota #</th>
-                        <th>Valor Cuota</th>
-                        <th>Interés</th>
-                        <th>Abono a Capital</th>
-                        <th>Saldo Restante</th>
-                    </tr>
-                </thead>
-                <tbody id="tablaPlanPagos"></tbody>
-            </table>
-        </section>
+        <!-- Alerta global (ID conservado) -->
+        <div id="alerta" class="alerta oculto" role="status" aria-live="polite"></div>
 
-        <!-- Listado de préstamos solicitados / aprobados -->
-        <section class="card">
-            <div class="card-header">
-                <h2>Préstamos Registrados</h2>
-                <button type="button" id="btnRecargarPrestamos" class="btn btn-sec">Actualizar Lista</button>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- ============ COLUMNA IZQUIERDA (7/12) ============ -->
+            <div class="lg:col-span-7 space-y-6">
+
+                <!-- RF-09, RF-10, RF-12: Solicitar / Simular préstamo -->
+                <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                        <div>
+                            <h2 class="text-lg font-semibold text-fem-900">Solicitar préstamo</h2>
+                            <p class="text-sm text-slate-500">Selecciona empleado, tipo, monto y plazo. Simula antes de enviar.</p>
+                        </div>
+                        <span class="text-xs font-semibold px-2 py-1 rounded-full bg-fem-50 text-fem-700 border border-fem-300">RF-09 · RF-10 · RF-12</span>
+                    </div>
+
+                    <form id="formPrestamo" class="px-6 py-5 space-y-4">
+                        <div>
+                            <label for="prEmpleado" class="block text-sm font-semibold text-slate-700 mb-1">Empleado solicitante</label>
+                            <select id="prEmpleado" required
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                                <option value="">Cargando empleados…</option>
+                            </select>
+                            <p class="text-xs text-slate-500 mt-1">Solo empleados activos y afiliados al fondo (RN-02).</p>
+                        </div>
+
+                        <div>
+                            <label for="prTipo" class="block text-sm font-semibold text-slate-700 mb-1">Tipo de préstamo</label>
+                            <select id="prTipo" required
+                                    class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                                <option value="">Cargando tipos…</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="prMonto" class="block text-sm font-semibold text-slate-700 mb-1">Monto solicitado (COP)</label>
+                                <div class="relative">
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span>
+                                    <input type="number" id="prMonto" step="0.01" min="1" required placeholder="5000000"
+                                           class="w-full pl-7 pr-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="prPlazo" class="block text-sm font-semibold text-slate-700 mb-1">Plazo (meses)</label>
+                                <input type="number" id="prPlazo" min="1" required placeholder="12"
+                                       class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" id="prDescuentaNomina" checked class="accent-fem-700">
+                            <label for="prDescuentaNomina" class="text-sm text-slate-700 cursor-pointer select-none">
+                                Descuento por nómina / libranza <span class="text-slate-400">(RF-12)</span>
+                            </label>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 pt-2">
+                            <button type="button" id="btnSimular"
+                                    class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-800 text-white font-semibold shadow-sm transition">
+                                Simular cuota y amortización
+                            </button>
+                            <button type="submit"
+                                    class="px-4 py-2 rounded-lg bg-fem-700 hover:bg-fem-500 text-white font-semibold shadow-sm transition">
+                                Enviar solicitud
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- RF-11: Plan de pagos -->
+                <section id="panelPlanPagos" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                        <div>
+                            <h2 id="tituloPlanPagos" class="text-lg font-semibold text-fem-900">Plan de pagos (tabla de amortización)</h2>
+                            <p class="text-sm text-slate-500">Sistema francés de cuota fija (RN-03).</p>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-slate-50 text-slate-600">
+                                <tr>
+                                    <th class="text-left px-4 py-3 font-semibold">Cuota #</th>
+                                    <th class="text-right px-4 py-3 font-semibold">Valor cuota</th>
+                                    <th class="text-right px-4 py-3 font-semibold">Interés</th>
+                                    <th class="text-right px-4 py-3 font-semibold">Abono a capital</th>
+                                    <th class="text-right px-4 py-3 font-semibold">Saldo restante</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaPlanPagos" class="divide-y divide-slate-100">
+                                <tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Simula o consulta un préstamo para ver el plan.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Listado de préstamos -->
+                <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+                        <div>
+                            <h2 class="text-lg font-semibold text-fem-900">Préstamos registrados</h2>
+                            <p class="text-sm text-slate-500">Consulta el estado y accede al plan guardado o al módulo de firmas.</p>
+                        </div>
+                        <button type="button" id="btnRecargarPrestamos"
+                                class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition">
+                            Actualizar lista
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-slate-50 text-slate-600">
+                                <tr>
+                                    <th class="text-left px-4 py-3 font-semibold">ID</th>
+                                    <th class="text-left px-4 py-3 font-semibold">Empleado</th>
+                                    <th class="text-left px-4 py-3 font-semibold">Tipo</th>
+                                    <th class="text-right px-4 py-3 font-semibold">Monto</th>
+                                    <th class="text-right px-4 py-3 font-semibold">Plazo</th>
+                                    <th class="text-right px-4 py-3 font-semibold">Tasa</th>
+                                    <th class="text-right px-4 py-3 font-semibold">Cuota</th>
+                                    <th class="text-center px-4 py-3 font-semibold">Libranza</th>
+                                    <th class="text-left px-4 py-3 font-semibold">Estado</th>
+                                    <th class="text-center px-4 py-3 font-semibold">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaPrestamos" class="divide-y divide-slate-100">
+                                <tr><td colspan="10" class="px-4 py-10 text-center text-slate-400">Cargando préstamos…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
             </div>
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Empleado</th>
-                        <th>Tipo</th>
-                        <th>Monto</th>
-                        <th>Plazo</th>
-                        <th>Tasa</th>
-                        <th>Cuota</th>
-                        <th>Libranza</th>
-                        <th>Estado</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody id="tablaPrestamos"></tbody>
-            </table>
-        </section>
+
+            <!-- ============ COLUMNA DERECHA (5/12) ============ -->
+            <div class="lg:col-span-5 space-y-6">
+
+                <!-- RF-10 / RN-05: Resultado de simulación -->
+                <section id="panelResumenSimulacion" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hidden">
+                    <div class="px-6 py-4 border-b border-slate-100">
+                        <h2 class="text-lg font-semibold text-fem-900">Capacidad de endeudamiento</h2>
+                        <p class="text-sm text-slate-500">RN-05: la cuota total no puede superar el 50% del salario.</p>
+                    </div>
+                    <div class="px-6 py-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                            <span class="block text-xs text-slate-500">Cuota mensual fija</span>
+                            <strong id="simCuota" class="text-lg text-fem-900">$ 0</strong>
+                        </div>
+                        <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                            <span class="block text-xs text-slate-500">Aporte + cuotas actuales</span>
+                            <strong id="simCompromisoPrevio" class="text-lg text-fem-900">$ 0</strong>
+                        </div>
+                        <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                            <span class="block text-xs text-slate-500">Compromiso total con préstamo</span>
+                            <strong id="simCompromisoTotal" class="text-lg text-amber-700">$ 0</strong>
+                        </div>
+                        <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                            <span class="block text-xs text-slate-500">Límite máximo (50% salario)</span>
+                            <strong id="simLimite" class="text-lg text-fem-900">$ 0</strong>
+                        </div>
+                    </div>
+                    <div class="px-6 pb-5">
+                        <div class="rounded-lg bg-fem-50 border border-fem-300 p-3 text-sm text-fem-900">
+                            <strong>Simulación válida:</strong> cumple con los límites del tipo de préstamo y la capacidad de endeudamiento.
+                        </div>
+                    </div>
+                </section>
+
+                <!-- RF-08: Parametrizar tipos (colapsable, acción administrativa) -->
+                <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <details class="group" open>
+                        <summary class="px-6 py-4 border-b border-slate-100 cursor-pointer list-none flex items-center justify-between">
+                            <div>
+                                <h2 class="text-lg font-semibold text-fem-900">Parametrizar tipos de préstamo</h2>
+                                <p class="text-sm text-slate-500">Configura monto máximo, plazo máximo y tasa mensual.</p>
+                            </div>
+                            <span class="text-xs font-semibold px-2 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">RF-08 · Admin</span>
+                        </summary>
+
+                        <form id="formTipoPrestamo" class="px-6 py-5 space-y-4">
+                            <div>
+                                <label for="tpSelect" class="block text-sm font-semibold text-slate-700 mb-1">Línea de crédito a configurar</label>
+                                <select id="tpSelect" required
+                                        class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                                    <option value="">Seleccione un tipo…</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="tpNombre" class="block text-sm font-semibold text-slate-700 mb-1">Nombre</label>
+                                <input type="text" id="tpNombre" required
+                                       class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="tpMontoMax" class="block text-sm font-semibold text-slate-700 mb-1">Monto máximo (COP)</label>
+                                    <div class="relative">
+                                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span>
+                                        <input type="number" id="tpMontoMax" step="0.01" min="1" required
+                                               class="w-full pl-7 pr-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="tpPlazoMax" class="block text-sm font-semibold text-slate-700 mb-1">Plazo máximo (meses)</label>
+                                    <input type="number" id="tpPlazoMax" min="1" required
+                                           class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="tpTasa" class="block text-sm font-semibold text-slate-700 mb-1">Tasa de interés mensual (%)</label>
+                                <input type="number" id="tpTasa" step="0.01" min="0" required
+                                       class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                            </div>
+                            <div class="flex justify-end pt-2">
+                                <button type="submit"
+                                        class="px-4 py-2 rounded-lg bg-fem-700 hover:bg-fem-500 text-white font-semibold shadow-sm transition">
+                                    Guardar parámetros
+                                </button>
+                            </div>
+                        </form>
+                    </details>
+                </section>
+            </div>
+        </div>
     </main>
 
+    <!-- ===================== TOASTS ===================== -->
+    <div id="toasts" class="fixed bottom-5 right-5 space-y-2 z-50" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- ===================== SCRIPT ===================== -->
     <script src="/js/prestamos.js"></script>
 </body>
 </html>

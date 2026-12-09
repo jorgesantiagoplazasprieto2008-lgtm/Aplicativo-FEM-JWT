@@ -3,41 +3,101 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FEM - Iniciar Sesión</title>
-    <style>
-        body { font-family: system-ui, sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .card { background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 360px; }
-        h2 { margin-top: 0; color: #1a365d; text-align: center; }
-        label { display: block; margin-top: 1rem; font-weight: 600; font-size: 0.9rem; }
-        input { width: 100%; padding: 0.6rem; margin-top: 0.3rem; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
-        button { width: 100%; margin-top: 1.5rem; padding: 0.75rem; background: #2563eb; color: white; border: none; border-radius: 6px; font-size: 1rem; cursor: pointer; }
-        button:hover { background: #1d4ed8; }
-        .error { color: #dc2626; margin-top: 1rem; font-size: 0.9rem; text-align: center; }
-    </style>
+    <title>FEM · Iniciar sesión</title>
+
+    <link rel="stylesheet" href="/css/styles.css">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { fem: { 900:'#14532d', 700:'#166534', 500:'#15803d', 300:'#86efac', 50:'#f0fdf4' } },
+                    fontFamily: { sans: ['Segoe UI','system-ui','sans-serif'] }
+                }
+            }
+        };
+    </script>
 </head>
-<body>
-    <div class="card">
-        <h2>Fondo de Empleados FEM</h2>
-        <form id="loginForm">
-            <label for="documento">Documento</label>
-            <input type="text" id="documento" required placeholder="Ej. 10101001">
+<body class="bg-gradient-to-br from-fem-900 via-fem-700 to-emerald-600 min-h-screen flex items-center justify-center p-6">
 
-            <label for="celular">Celular (WhatsApp)</label>
-            <input type="password" id="celular" required placeholder="Ej. 573001112233">
+    <div class="w-full max-w-md">
+        <!-- Marca -->
+        <div class="text-center mb-6">
+            <div class="inline-flex items-center gap-3">
+                <span class="w-12 h-12 rounded-xl bg-fem-300 text-fem-900 font-extrabold grid place-items-center text-xl shadow-lg">F</span>
+                <div class="text-left">
+                    <h1 class="text-white text-2xl font-bold tracking-tight leading-none">Fondo de Empleados</h1>
+                    <p class="text-fem-300 text-sm font-semibold tracking-widest">FEM</p>
+                </div>
+            </div>
+        </div>
 
-            <button type="submit">Ingresar</button>
-            <div id="mensajeError" class="error"></div>
-        </form>
+        <!-- Card login -->
+        <div class="bg-white rounded-2xl shadow-2xl p-8">
+            <h2 class="text-xl font-bold text-fem-900 text-center">Iniciar sesión</h2>
+            <p class="text-sm text-slate-500 text-center mt-1 mb-6">Ingresa con tu documento y celular registrado.</p>
+
+            <form id="loginForm" class="space-y-4" novalidate>
+                <div>
+                    <label for="documento" class="block text-sm font-semibold text-slate-700 mb-1">Documento</label>
+                    <input type="text" id="documento" required autocomplete="username"
+                           placeholder="Ej. 10101001"
+                           class="w-full px-3 py-2.5 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                </div>
+
+                <div>
+                    <label for="celular" class="block text-sm font-semibold text-slate-700 mb-1">Celular (WhatsApp)</label>
+                    <div class="relative">
+                        <input type="password" id="celular" required autocomplete="current-password"
+                               placeholder="Ej. 573001112233"
+                               class="w-full pl-3 pr-10 py-2.5 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                        <button type="button" id="btnVerCelular" aria-label="Mostrar u ocultar celular"
+                                class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-fem-700 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">Con este número recibirás los códigos OTP.</p>
+                </div>
+
+                <button type="submit" id="btnLogin"
+                        class="w-full mt-2 px-4 py-2.5 rounded-lg bg-fem-700 hover:bg-fem-500 text-white font-semibold shadow-md transition disabled:opacity-60 disabled:cursor-not-allowed">
+                    Ingresar
+                </button>
+
+                <div id="mensajeError" class="error text-sm font-semibold text-red-600 text-center mt-2" role="alert" aria-live="assertive"></div>
+            </form>
+        </div>
+
+        <p class="text-center text-fem-300 text-xs mt-6">FEM es un escenario académico ADSO. No es un producto real de Microsoft.</p>
     </div>
 
     <script>
+        // Mostrar/ocultar celular
+        document.getElementById('btnVerCelular').addEventListener('click', () => {
+            const inp = document.getElementById('celular');
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+        });
+
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const errorDiv = document.getElementById('mensajeError');
+            const btn = document.getElementById('btnLogin');
             errorDiv.textContent = '';
 
             const documento = document.getElementById('documento').value.trim();
             const celular = document.getElementById('celular').value.trim();
+
+            if (!documento || !celular) {
+                errorDiv.textContent = 'Completa documento y celular.';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Ingresando…';
 
             try {
                 const res = await fetch('/api/auth/login', {
@@ -52,13 +112,15 @@
                     return;
                 }
 
-                // Guardar el JWT y datos del usuario en localStorage
                 localStorage.setItem('jwt_token', data.token);
                 localStorage.setItem('usuario_nombre', data.nombre);
                 localStorage.setItem('usuario_cargo', data.cargo);
                 window.location.href = '/empleados.html';
             } catch (err) {
                 errorDiv.textContent = 'No se pudo conectar con el servidor.';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Ingresar';
             }
         });
     </script>

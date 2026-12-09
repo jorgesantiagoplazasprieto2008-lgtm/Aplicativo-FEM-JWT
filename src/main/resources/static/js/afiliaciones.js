@@ -136,3 +136,54 @@ document.getElementById("formEstadoCuenta").addEventListener("submit", async (e)
 
 document.getElementById("btnRecargar").addEventListener("click", cargarAfiliaciones);
 document.addEventListener("DOMContentLoaded", cargarAfiliaciones);
+
+
+/* ===== Helper de toasts ===== */
+function toast(mensaje, tipo = 'ok', duracion = 3500) {
+  const cont = document.getElementById('toasts');
+  if (!cont) return;
+  const t = document.createElement('div');
+  t.className = `toast ${tipo}`;
+  t.textContent = mensaje;
+  cont.appendChild(t);
+  setTimeout(() => {
+    t.classList.add('toast-out');
+    setTimeout(() => t.remove(), 200);
+  }, duracion);
+}
+
+/* ===== Helper de userBadge desde JWT ===== */
+function pintarUsuarioDesdeToken() {
+  try {
+    const token = localStorage.getItem('fem_token') || sessionStorage.getItem('fem_token');
+    if (!token) return;
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    const nombre = payload.nombre || payload.name || payload.sub || 'Usuario';
+    const rol    = payload.rol || payload.role || '—';
+    const inicial = nombre.charAt(0).toUpperCase();
+
+    document.querySelector('#userBadge .user-avatar')?.replaceChildren(inicial);
+    document.getElementById('userName')?.replaceChildren(nombre);
+    document.getElementById('userRole')?.replaceChildren(rol);
+
+    // Activar visibilidad por rol en el body
+    document.body.dataset.role = rol;
+  } catch (e) {
+    console.warn('JWT no disponible o inválido', e);
+  }
+}
+
+/* ===== Helper de badge de estado ===== */
+function badgeEstado(estado) {
+  const mapa = {
+    'solicitado': 'badge-solicitado',
+    'aprobado':   'badge-aprobado',
+    'en_pago':    'badge-en-pago',
+    'pagado':     'badge-pagado',
+    'pendiente':  'badge-pendiente',
+    'firmado':    'badge-firmado',
+    'vencido':    'badge-vencido'
+  };
+  const cls = mapa[estado] || 'badge-pendiente';
+  return `<span class="badge ${cls}">${estado}</span>`;
+}

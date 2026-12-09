@@ -5,6 +5,7 @@
 package com.mycompany.proyectofemjwt.controller;
 
 import com.mycompany.proyectofemjwt.Model.*;
+import com.mycompany.proyectofemjwt.dtos.PrestamoFirma;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.mycompany.proyectofemjwt.service.*;
@@ -26,7 +27,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RestController
 @RequestMapping("/api/firmas")
 public class FirmasController {
-    
+
     private final FirmaService firmaService;
     private final PdfService pdfService;
 
@@ -34,38 +35,37 @@ public class FirmasController {
         this.firmaService = firmaService;
         this.pdfService = pdfService;
     }
-    
+
     @GetMapping("/prestamos")
-    public List<Prestamo> listarPrestamo(){
-        return firmaService.listarPrestamos();
+    public List<PrestamoFirma> listarPrestamo() {
+        return firmaService.listarPrestamosConFirmas();
     }
-    
+
     @GetMapping("/prestamo/{id}")
-    public List<Firma> listarFirmas (@PathVariable int id){
+    public List<Firma> listarFirmas(@PathVariable int id) {
         return firmaService.listarFirmasPrestamo(id);
     }
-    
+
     @PostMapping("/prestamo/{id}/enviar")
-    public ResponseEntity<Map<String, String>> enviarCodigo(@PathVariable int id, @RequestParam String firmante){
+    public ResponseEntity<Map<String, String>> enviarCodigo(@PathVariable int id, @RequestParam String firmante) {
         String resultado = firmaService.enviarCodigoFirmaPrestamo(id, firmante);
         return ResponseEntity.ok(Map.of("mensaje", resultado));
     }
-    
+
     @PostMapping("prestamo/{id}/validar")
-    public ResponseEntity<Map<String, String>> validarFirma(@PathVariable int id, @RequestBody Map<String, String> body){
+    public ResponseEntity<Map<String, String>> validarFirma(@PathVariable int id, @RequestBody Map<String, String> body) {
         String firmante = body.get("firmante");
         String codigo = body.get("codigo");
         String resultado = firmaService.validarYFirmarPrestamo(id, firmante, codigo);
         return ResponseEntity.ok(Map.of("mensaje", resultado));
     }
-    
+
     @GetMapping("/prestamo/{id}/pdf")
-    public ResponseEntity<byte[]> descargarPdf(@PathVariable int id){
+    public ResponseEntity<byte[]> descargarPdf(@PathVariable int id) {
         byte[] pdfBytes = pdfService.generarPagarePdf(id);
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=pagare_prestamo_" + id + ".pdf")
                 .contentType(MediaType.APPLICATION_PDF)
                 .body(pdfBytes);
     }
-    
-    
+
 }

@@ -3,10 +3,12 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package com.mycompany.proyectofemjwt.service;
+
 import com.mycompany.proyectofemjwt.dao.*;
 import com.mycompany.proyectofemjwt.Model.*;
 import com.mycompany.proyectofemjwt.service.WhatsAppService;
 import com.mycompany.proyectofemjwt.config.AppConfig;
+import com.mycompany.proyectofemjwt.dtos.PrestamoFirma;
 import com.mycompany.proyectofemjwt.exception.BusinessException;
 import com.mycompany.proyectofemjwt.util.OtpGenerator;
 import java.time.Duration;
@@ -22,13 +24,13 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class FirmaService {
-    
+
     private final FirmaDAO firmaDAO;
     private final PrestamoDAO prestamoDAO;
     private final EmpleadoDAO empleadoDAO;
     private final WhatsAppService whatsAppService;
     private final AppConfig appConfig;
-    
+
     private final Map<Integer, Integer> intentosFallidos = new ConcurrentHashMap<>();
 
     public FirmaService(FirmaDAO firmaDAO, PrestamoDAO prestamosDAO, EmpleadoDAO empleadoDAO, WhatsAppService whatsAppService, AppConfig appConfig) {
@@ -38,21 +40,21 @@ public class FirmaService {
         this.whatsAppService = whatsAppService;
         this.appConfig = appConfig;
     }
-    
+
     public String enviarCodigoFirmaPrestamo(int idPrestamo, String firmante) {
         validarFirmante(firmante);
         Prestamo prestamo = prestamoDAO.buscarPorId(idPrestamo)
                 .orElseThrow(() -> new BusinessException("No se encontró el préstamo con ID: " + idPrestamo));
-    
-        if("aprobado".equalsIgnoreCase(prestamo.getEstado())){
+
+        if ("aprobado".equalsIgnoreCase(prestamo.getEstado())) {
             throw new BusinessException("El prestamo ya se encuentra APROBADO");
         }
-        
+
         firmaDAO.buscarPendiente("prestamo", idPrestamo, firmante).ifPresent(f -> firmaDAO.marcarVencido(f.getIdFirma()));
-        
+
         String celular = obtenerCelularFirmante(prestamo, firmante);
         String codigo = OtpGenerator.generarCodigo6Digitos();
-        
+
         Firma nuevaFirma = new Firma();
         nuevaFirma.setDocTipo("prestamo");
         nuevaFirma.setReferenciaId(idPrestamo);
@@ -60,11 +62,11 @@ public class FirmaService {
         nuevaFirma.setCodigoOtp(codigo);
         nuevaFirma.setEnviadoEl(LocalDateTime.now());
         nuevaFirma.setEstado("pendiente");
-        
+
         firmaDAO.insertar(nuevaFirma);
         return whatsAppService.enviarCodigoOtp(celular, codigo, firmante);
     }
-    
+
     public String validarYFirmarPrestamo(int idPrestamo, String firmante, String codigoIngresado) {
         validarFirmante(firmante);
         if (codigoIngresado == null || codigoIngresado.trim().isEmpty()) {
@@ -73,7 +75,7 @@ public class FirmaService {
 
         Firma firma = firmaDAO.buscarPendiente("prestamo", idPrestamo, firmante.toLowerCase())
                 .orElseThrow(() -> new BusinessException(
-                        "No hay una solicitud de firma pendiente para " + firmante + ". Solicite un código primero."));
+                "No hay una solicitud de firma pendiente para " + firmante + ". Solicite un código primero."));
 
         // RN-06: Verificar vigencia de 10 minutos
         long minutosTranscurridos = Duration.between(firma.getEnviadoEl(), LocalDateTime.now()).toMinutes();
@@ -108,20 +110,21 @@ public class FirmaService {
         }
 
         return "Firma de " + firmante + " registrada correctamente. Falta la otra firma para aprobar el préstamo.";
-    }    
-   private void validarFirmante(String firmante) {
+    }
+
+    private void validarFirmante(String firmante) {
         if (firmante == null || (!"empleado".equalsIgnoreCase(firmante) && !"gerente".equalsIgnoreCase(firmante))) {
             throw new BusinessException("El firmante debe ser 'empleado' o 'gerente'.");
         }
     }
-    
+
     private String obtenerCelularFirmante(Prestamo prestamo, String firmante) {
         if ("empleado".equalsIgnoreCase(firmante)) {
             return empleadoDAO.buscarPorId(prestamo.getIdEmpleado())
                     .map(Empleado::getCelular)
                     .orElseThrow(() -> new BusinessException("No se encontró el celular del empleado."));
         }
-        
+
         return empleadoDAO.listarTodos(false).stream()
                 .filter(e -> e.getNombreCargo() != null && e.getNombreCargo().toLowerCase().contains("gerente"))
                 .map(Empleado::getCelular)
@@ -132,8 +135,29 @@ public class FirmaService {
     public List<Firma> listarFirmasPrestamo(int idPrestamo) {
         return firmaDAO.listarPorDocumento("prestamo", idPrestamo);
     }
-    
-    public List<Prestamo> listarPrestamos() {
-        return prestamoDAO.listarTodos();
-    }
+
+    public List<PrestamoFirma> listarPrestamosConFirmas() {
+    return prestamoDAO.listarTodos().stream().map(p -> {
+        PrestamoFirma dto = new PrestamoFirma();
+        dto.setIdPrestamo(p.getIdPrestamo());
+        dto.setNombreEmpleado(p.getNombreEmpleado());
+        dto.setNombreTipoPrestamo(p.getNombreTipoPrestamo());
+        dto.setMonto(p.getMonto());
+        dto.setPlazoMeses(p.getPlazoMeses());
+        dto.setCuotaMensual(p.getCuotaMensual());
+        dto.setEstado(p.getEstado());
+        dto.setFechaSolicitud(p.getFechaSolicitud());
+
+        // RN-08: dos firmas firmadas => préstamo aprobado
+        List<Firma> firmas = firmaDAO.listarPorDocumento("prestamo", p.getIdPrestamo());
+        dto.setFirmasEmpleado(firmas.stream()
+                .anyMatch(f -> "empleado".equalsIgnoreCase(f.getFirmante())
+                        && "firmado".equalsIgnoreCase(f.getEstado())));
+        dto.setFirmasGerente(firmas.stream()
+                .anyMatch(f -> "gerente".equalsIgnoreCase(f.getFirmante())
+                        && "firmado".equalsIgnoreCase(f.getEstado())));
+
+        return dto;
+    }).toList();
+}
 }

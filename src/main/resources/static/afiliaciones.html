@@ -3,128 +3,341 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FEM - Afiliación y Ahorro</title>
+    <title>FEM · Afiliación y Ahorro</title>
+
+    <!-- CSS base existente (no se toca) -->
     <link rel="stylesheet" href="/css/styles.css">
+
+    <!-- Tailwind CDN (solo clases nuevas) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        fem: {
+                            900: '#14532d',
+                            700: '#166534',
+                            500: '#15803d',
+                            300: '#86efac',
+                            50:  '#f0fdf4'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Segoe UI', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
 </head>
-<body>
-    <header class="topbar">
-        <div class="container">
-            <h1>Fondo de Empleados FEM</h1>
-            <nav>
-                <a href="/empleados.html">Empleados</a>
-                <a href="/afiliaciones.html" class="active">Afiliación y Ahorro</a>
-                <a href="/prestamos.html">Préstamos</a>
-                <a href="/firmas.html">Firmas OTP</a>
-                <a href="/nomina.html">Nómina</a>
-                <a href="#" onclick="cerrarSesion()">Cerrar Sesión</a>
+<body class="bg-slate-100 text-slate-800 antialiased" data-role="admin">
+
+    <!-- ===================== TOPBAR ===================== -->
+    <header class="bg-fem-900 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between gap-4 flex-wrap">
+            <!-- Marca -->
+            <a href="/index.html" class="flex items-center gap-3 no-underline text-white">
+                <span class="w-9 h-9 rounded-lg bg-fem-300 text-fem-900 font-extrabold grid place-items-center">F</span>
+                <span class="text-lg font-bold tracking-tight">Fondo de Empleados FEM</span>
+            </a>
+
+            <!-- Navegación -->
+            <nav class="flex items-center gap-1 text-sm font-medium" aria-label="Navegación principal">
+                <a href="/empleados.html"    class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Empleados</a>
+                <a href="/afiliaciones.html" class="px-3 py-2 rounded-md bg-white/15 text-white no-underline" aria-current="page">Afiliación y Ahorro</a>
+                <a href="/prestamos.html"    class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Préstamos</a>
+                <a href="/firmas.html"       class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Firmas OTP</a>
+                <a href="/nomina.html"       class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Nómina</a>
             </nav>
+
+            <!-- Usuario + logout -->
+            <div class="flex items-center gap-3">
+                <!-- userBadge: tu JS lo puebla desde el JWT -->
+                <div id="userBadge" class="hidden md:flex items-center gap-2 bg-white/10 rounded-full pl-1 pr-3 py-1">
+                    <span class="w-7 h-7 rounded-full bg-fem-300 text-fem-900 grid place-items-center text-xs font-bold">?</span>
+                    <span class="text-sm leading-tight">
+                        <span id="userName" class="font-semibold block">Invitado</span>
+                        <span id="userRole" class="text-fem-300 text-xs block">—</span>
+                    </span>
+                </div>
+                <a href="#" onclick="cerrarSesion()"
+                   class="text-sm px-3 py-2 rounded-md border border-fem-300/40 text-fem-300 hover:bg-red-600 hover:text-white hover:border-red-600 transition no-underline">
+                    Cerrar sesión
+                </a>
+            </div>
         </div>
     </header>
 
-    <main class="container">
-        <div id="alerta" class="alerta oculto"></div>
+    <!-- ===================== HEADER DE PÁGINA ===================== -->
+    <section class="bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-6 py-6">
+            <h1 class="text-2xl font-bold text-fem-900">Afiliación y Ahorro</h1>
+            <p class="text-slate-500 mt-1">Vincula empleados al fondo, registra sus aportes y consulta su estado de cuenta.</p>
 
-        <div class="grid-2">
-            <!-- RF-05: Afiliar empleado -->
-            <section class="card">
-                <h2>Afiliar Empleado al Fondo (RF-05)</h2>
-                <form id="formAfiliar">
-                    <label for="afIdEmpleado">ID del Empleado</label>
-                    <input type="number" id="afIdEmpleado" min="1" placeholder="Ej: 5" required>
-
-                    <label for="afAporte">Aporte Mensual ($ COP)</label>
-                    <input type="number" id="afAporte" step="0.01" min="1" placeholder="Ej: 200000" required>
-
-                    <label for="afFecha">Fecha de Afiliación</label>
-                    <input type="date" id="afFecha">
-
-                    <button type="submit" class="btn">Registrar Afiliación</button>
-                </form>
-            </section>
-
-            <!-- RF-06: Registrar aporte mensual -->
-            <section class="card">
-                <h2>Registrar Aporte Mensual (RF-06)</h2>
-                <form id="formAporte">
-                    <label for="apIdEmpleado">ID del Empleado</label>
-                    <input type="number" id="apIdEmpleado" min="1" placeholder="Ej: 1" required>
-
-                    <label for="apPeriodo">Período (YYYY-MM)</label>
-                    <input type="text" id="apPeriodo" placeholder="2026-12" required>
-
-                    <label for="apMonto">Monto ($ COP) — opcional si usa el pactado</label>
-                    <input type="number" id="apMonto" step="0.01" min="1" placeholder="Dejar vacío para usar aporte pactado">
-
-                    <button type="submit" class="btn">Registrar Aporte y Sumar Saldo</button>
-                </form>
-            </section>
+            <!-- Stepper del flujo -->
+            <ol class="mt-4 flex items-center gap-3 text-sm">
+                <li class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-fem-700 text-white grid place-items-center text-xs font-bold">1</span>
+                    <span class="font-medium text-fem-900">Afiliar</span>
+                </li>
+                <li class="h-px w-8 bg-slate-300" aria-hidden="true"></li>
+                <li class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-600 grid place-items-center text-xs font-bold">2</span>
+                    <span class="text-slate-600">Registrar aportes</span>
+                </li>
+                <li class="h-px w-8 bg-slate-300" aria-hidden="true"></li>
+                <li class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-600 grid place-items-center text-xs font-bold">3</span>
+                    <span class="text-slate-600">Consultar estado</span>
+                </li>
+            </ol>
         </div>
+    </section>
 
-        <!-- RF-07: Consultar estado de cuenta -->
-        <section class="card">
-            <h2>Estado de Cuenta del Afiliado (RF-07)</h2>
-            <form id="formEstadoCuenta" class="inline-form">
-                <input type="number" id="ecIdEmpleado" min="1" placeholder="ID del Empleado (ej: 1)" required>
-                <button type="submit" class="btn">Consultar Estado de Cuenta</button>
-            </form>
+    <!-- ===================== MAIN ===================== -->
+    <main class="max-w-7xl mx-auto px-6 py-6">
 
-            <div id="resultadoEstadoCuenta" class="oculto" style="margin-top: 1.2rem;">
-                <div class="resumen-grid">
-                    <div class="kpi">
-                        <span>Saldo de Ahorro</span>
-                        <strong id="kpiSaldo">$ 0</strong>
-                    </div>
-                    <div class="kpi">
-                        <span>Aporte Mensual</span>
-                        <strong id="kpiAporte">$ 0</strong>
-                    </div>
-                    <div class="kpi">
-                        <span>Cuotas Préstamos Vigentes</span>
-                        <strong id="kpiCuotas">$ 0</strong>
-                    </div>
-                    <div class="kpi">
-                        <span>Compromiso Mensual Total</span>
-                        <strong id="kpiCompromiso">$ 0</strong>
-                    </div>
-                </div>
+        <!-- Alerta global (ID conservado) -->
+        <div id="alerta" class="alerta oculto mb-4" role="status" aria-live="polite"></div>
 
-                <h3 style="margin-top: 1.2rem;">Préstamos Vigentes</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Tipo</th>
-                            <th>Monto</th>
-                            <th>Plazo</th>
-                            <th>Cuota Mensual</th>
-                            <th>Estado</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tablaPrestamosVigentes"></tbody>
-                </table>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- ============ COLUMNA IZQUIERDA (7/12) ============ -->
+            <div class="lg:col-span-7 space-y-6">
+
+                <!-- RF-05: Afiliar empleado -->
+                <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                        <div>
+                            <h2 class="text-lg font-semibold text-fem-900">Afiliar empleado al fondo</h2>
+                            <p class="text-sm text-slate-500">Registra la fecha de afiliación y el aporte mensual pactado.</p>
+                        </div>
+                        <span class="text-xs font-semibold px-2 py-1 rounded-full bg-fem-50 text-fem-700 border border-fem-300">Paso 1</span>
+                    </div>
+
+                    <form id="formAfiliar" class="px-6 py-5 space-y-4">
+                        <div>
+                            <label for="afIdEmpleado" class="block text-sm font-semibold text-slate-700 mb-1">
+                                Empleado
+                            </label>
+                            <input type="number" id="afIdEmpleado" name="afIdEmpleado" min="1" required
+                                   list="listaEmpleados"
+                                   placeholder="Buscar por ID, documento o nombre…"
+                                   class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                            <!-- Tu JS llena este datalist con GET /api/empleados -->
+                            <datalist id="listaEmpleados"></datalist>
+                            <p class="text-xs text-slate-500 mt-1">Escribe el ID del empleado activo que deseas afiliar.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="afAporte" class="block text-sm font-semibold text-slate-700 mb-1">Aporte mensual (COP)</label>
+                                <div class="relative">
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span>
+                                    <input type="number" id="afAporte" name="afAporte" step="0.01" min="1" required
+                                           placeholder="200000"
+                                           class="w-full pl-7 pr-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="afFecha" class="block text-sm font-semibold text-slate-700 mb-1">Fecha de afiliación</label>
+                                <input type="date" id="afFecha" name="afFecha"
+                                       class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                                <p class="text-xs text-slate-500 mt-1">Si se deja vacía, se usa la fecha actual.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-2 pt-2">
+                            <button type="reset" class="px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition font-medium">
+                                Limpiar
+                            </button>
+                            <button type="submit" class="px-4 py-2 rounded-lg bg-fem-700 hover:bg-fem-500 text-white font-semibold shadow-sm transition">
+                                Registrar afiliación
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Listado general de afiliaciones -->
+                <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+                        <div>
+                            <h2 class="text-lg font-semibold text-fem-900">Afiliaciones registradas</h2>
+                            <p class="text-sm text-slate-500">Historial de vínculos al fondo y saldo de ahorro actual.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="search" id="buscarAfiliacion" placeholder="Buscar…"
+                                   class="px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none">
+                            <button type="button" id="btnRecargar"
+                                    class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-sm font-medium transition">
+                                Actualizar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-slate-50 text-slate-600">
+                                <tr>
+                                    <th class="text-left px-6 py-3 font-semibold">ID Afiliación</th>
+                                    <th class="text-left px-6 py-3 font-semibold">Empleado</th>
+                                    <th class="text-left px-6 py-3 font-semibold">Fecha afiliación</th>
+                                    <th class="text-right px-6 py-3 font-semibold">Aporte mensual</th>
+                                    <th class="text-right px-6 py-3 font-semibold">Saldo de ahorro</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaAfiliaciones" class="divide-y divide-slate-100">
+                                <!-- Estado vacío por defecto; tu JS lo reemplaza -->
+                                <tr>
+                                    <td colspan="5" class="px-6 py-10 text-center text-slate-400">
+                                        Aún no hay afiliaciones registradas.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="px-6 py-3 border-t border-slate-100 text-xs text-slate-500 flex justify-between">
+                        <span>Total: <strong id="contadorAfiliaciones">0</strong> registros</span>
+                        <span>Los registros no se eliminan (RN-10).</span>
+                    </div>
+                </section>
+
             </div>
-        </section>
 
-        <!-- Listado general de afiliaciones -->
-        <section class="card">
-            <div class="card-header">
-                <h2>Afiliaciones Registradas</h2>
-                <button type="button" id="btnRecargar" class="btn btn-sec">Actualizar Lista</button>
+            <!-- ============ COLUMNA DERECHA (5/12) ============ -->
+            <div class="lg:col-span-5 space-y-6">
+
+                <!-- RF-06: Registrar aporte mensual -->
+                <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                        <div>
+                            <h2 class="text-lg font-semibold text-fem-900">Registrar aporte mensual</h2>
+                            <p class="text-sm text-slate-500">Suma el aporte al saldo del afiliado.</p>
+                        </div>
+                        <span class="text-xs font-semibold px-2 py-1 rounded-full bg-fem-50 text-fem-700 border border-fem-300">Paso 2</span>
+                    </div>
+
+                    <form id="formAporte" class="px-6 py-5 space-y-4">
+                        <div>
+                            <label for="apIdEmpleado" class="block text-sm font-semibold text-slate-700 mb-1">Empleado</label>
+                            <input type="number" id="apIdEmpleado" name="apIdEmpleado" min="1" required
+                                   list="listaEmpleados"
+                                   placeholder="ID del empleado"
+                                   class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                        </div>
+
+                        <div>
+                            <label for="apPeriodo" class="block text-sm font-semibold text-slate-700 mb-1">Período</label>
+                            <input type="text" id="apPeriodo" name="apPeriodo" required
+                                   placeholder="2026-12"
+                                   pattern="\d{4}-\d{2}"
+                                   class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                            <p class="text-xs text-slate-500 mt-1">Formato YYYY-MM.</p>
+                        </div>
+
+                        <div>
+                            <label for="apMonto" class="block text-sm font-semibold text-slate-700 mb-1">Monto (COP) — opcional</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span>
+                                <input type="number" id="apMonto" name="apMonto" step="0.01" min="1"
+                                       placeholder="Dejar vacío para usar aporte pactado"
+                                       class="w-full pl-7 pr-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-end pt-2">
+                            <button type="submit" class="px-4 py-2 rounded-lg bg-fem-700 hover:bg-fem-500 text-white font-semibold shadow-sm transition">
+                                Registrar aporte y sumar saldo
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- RF-07: Estado de cuenta -->
+                <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                        <div>
+                            <h2 class="text-lg font-semibold text-fem-900">Estado de cuenta</h2>
+                            <p class="text-sm text-slate-500">Saldo de ahorro, aportes y compromiso mensual.</p>
+                        </div>
+                        <span class="text-xs font-semibold px-2 py-1 rounded-full bg-fem-50 text-fem-700 border border-fem-300">Paso 3</span>
+                    </div>
+
+                    <div class="px-6 py-5">
+                        <form id="formEstadoCuenta" class="flex flex-col sm:flex-row gap-3">
+                            <input type="number" id="ecIdEmpleado" name="ecIdEmpleado" min="1" required
+                                   list="listaEmpleados"
+                                   placeholder="ID del empleado (ej: 1)"
+                                   class="flex-1 px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition">
+                            <button type="submit" class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-800 text-white font-semibold shadow-sm transition">
+                                Consultar
+                            </button>
+                        </form>
+
+                        <!-- Empty state inicial -->
+                        <div id="estadoCuentaVacio" class="mt-6 text-center text-slate-400 py-8 border border-dashed border-slate-200 rounded-lg">
+                            <svg class="mx-auto w-10 h-10 mb-2 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                      d="M9 17v-6h13M4 7h16M4 7v10a2 2 0 002 2h12a2 2 0 002-2V7"/>
+                            </svg>
+                            <p class="text-sm">Consulta un empleado para ver su estado de cuenta.</p>
+                        </div>
+
+                        <!-- Resultado (oculto por defecto, JS lo muestra) -->
+                        <div id="resultadoEstadoCuenta" class="oculto mt-6">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                    <span class="block text-xs text-slate-500">Saldo de ahorro</span>
+                                    <strong id="kpiSaldo" class="text-lg text-fem-900">$ 0</strong>
+                                </div>
+                                <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                    <span class="block text-xs text-slate-500">Aporte mensual</span>
+                                    <strong id="kpiAporte" class="text-lg text-fem-900">$ 0</strong>
+                                </div>
+                                <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                    <span class="block text-xs text-slate-500">Cuotas préstamos vigentes</span>
+                                    <strong id="kpiCuotas" class="text-lg text-fem-900">$ 0</strong>
+                                </div>
+                                <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                    <span class="block text-xs text-slate-500">Compromiso mensual total</span>
+                                    <strong id="kpiCompromiso" class="text-lg text-amber-700">$ 0</strong>
+                                </div>
+                            </div>
+
+                            <h3 class="mt-5 mb-2 text-sm font-semibold text-fem-900">Préstamos vigentes</h3>
+                            <div class="overflow-x-auto rounded-lg border border-slate-200">
+                                <table class="w-full text-sm">
+                                    <thead class="bg-slate-50 text-slate-600">
+                                        <tr>
+                                            <th class="text-left px-3 py-2 font-semibold">ID</th>
+                                            <th class="text-left px-3 py-2 font-semibold">Tipo</th>
+                                            <th class="text-right px-3 py-2 font-semibold">Monto</th>
+                                            <th class="text-right px-3 py-2 font-semibold">Plazo</th>
+                                            <th class="text-right px-3 py-2 font-semibold">Cuota</th>
+                                            <th class="text-left px-3 py-2 font-semibold">Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tablaPrestamosVigentes" class="divide-y divide-slate-100">
+                                        <tr>
+                                            <td colspan="6" class="px-3 py-6 text-center text-slate-400">
+                                                Sin préstamos vigentes.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
             </div>
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID Afiliación</th>
-                        <th>ID Empleado</th>
-                        <th>Fecha Afiliación</th>
-                        <th>Aporte Mensual</th>
-                        <th>Saldo de Ahorro</th>
-                    </tr>
-                </thead>
-                <tbody id="tablaAfiliaciones"></tbody>
-            </table>
-        </section>
+        </div>
     </main>
+
+    <!-- ===================== TOASTS (opcional, para tu JS) ===================== -->
+    <div id="toasts" class="fixed bottom-5 right-5 space-y-2 z-50" aria-live="polite" aria-atomic="true"></div>
 
     <script src="/js/afiliaciones.js"></script>
 </body>

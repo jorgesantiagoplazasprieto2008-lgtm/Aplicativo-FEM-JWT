@@ -153,6 +153,5 @@ public class FirmaDAO {
         }
         f.setEstado(rs.getString("estado"));
         return f;
-    }
-
+    }       
 }

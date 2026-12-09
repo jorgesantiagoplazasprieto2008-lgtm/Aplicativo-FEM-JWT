@@ -29,7 +29,7 @@ public class Empleado {
 
     public Empleado() {
     }
-
+    
     public Empleado(Integer idEmpleado, String documento, String nombres, String apellidos, String celular, String correo, String direccion, LocalDate fechaNacimiento, Integer cargoId, BigDecimal salario, boolean activo, String nombreCargo) {
         this.idEmpleado = idEmpleado;
         this.documento = documento;

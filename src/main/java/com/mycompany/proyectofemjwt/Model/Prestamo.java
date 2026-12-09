@@ -26,6 +26,25 @@ public class Prestamo {
     private String nombreEmpleado;
     private String tipoPrestamoNombre;
     private String nombreTipoPrestamo;
+    // En Model/Prestamo.java
+    private boolean firmasEmpleado;
+    private boolean firmasGerente;
+
+    public boolean isFirmasEmpleado() {
+        return firmasEmpleado;
+    }
+
+    public void setFirmasEmpleado(boolean firmasEmpleado) {
+        this.firmasEmpleado = firmasEmpleado;
+    }
+
+    public boolean isFirmasGerente() {
+        return firmasGerente;
+    }
+
+    public void setFirmasGerente(boolean firmasGerente) {
+        this.firmasGerente = firmasGerente;
+    }
 
     public Prestamo() {
         this.descuentaNomina = true;
@@ -156,7 +175,5 @@ public class Prestamo {
     public void setNombreTipoPrestamo(String nombreTipoPrestamo) {
         this.nombreTipoPrestamo = nombreTipoPrestamo;
     }
-    
-    
 
 }

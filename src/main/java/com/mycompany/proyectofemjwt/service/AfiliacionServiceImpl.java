@@ -2,10 +2,12 @@ package com.mycompany.proyectofemjwt.service;
 
 import com.mycompany.proyectofemjwt.DAO.AfiliacionDAO;
 import com.mycompany.proyectofemjwt.Model.Afiliacion;
+import com.mycompany.proyectofemjwt.Model.DescuentoNomina;
 import com.mycompany.proyectofemjwt.Model.Empleado;
 import com.mycompany.proyectofemjwt.Model.EstadoCuenta;
 import com.mycompany.proyectofemjwt.Model.Prestamo;
 import com.mycompany.proyectofemjwt.config.AppConfig;
+import com.mycompany.proyectofemjwt.dao.DescuentoNominaDAO;
 import com.mycompany.proyectofemjwt.dao.EmpleadoDAO;
 import com.mycompany.proyectofemjwt.dao.PrestamoDAO;
 import com.mycompany.proyectofemjwt.exception.BusinessException;
@@ -18,7 +20,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * Capa de servicio para el Módulo 3.2 (Afiliación y Ahorro),
- * integrada con EmpleadoDAO (Módulo 3.1) y PrestamoDAO.
+ * integrada con EmpleadoDAO (Módulo 3.1), PrestamoDAO (Módulo 3.3) y DescuentoNominaDAO (Módulo 3.6).
  */
 @Service
 public class AfiliacionServiceImpl implements AfiliacionService {
@@ -28,11 +30,16 @@ public class AfiliacionServiceImpl implements AfiliacionService {
     private final AfiliacionDAO afiliacionDAO;
     private final EmpleadoDAO empleadoDAO;
     private final PrestamoDAO prestamoDAO;
+    private final DescuentoNominaDAO descuentoNominaDAO;
 
-    public AfiliacionServiceImpl(AfiliacionDAO afiliacionDAO, EmpleadoDAO empleadoDAO, PrestamoDAO prestamoDAO) {
+    public AfiliacionServiceImpl(AfiliacionDAO afiliacionDAO,
+                                 EmpleadoDAO empleadoDAO,
+                                 PrestamoDAO prestamoDAO,
+                                 DescuentoNominaDAO descuentoNominaDAO) {
         this.afiliacionDAO = afiliacionDAO;
         this.empleadoDAO = empleadoDAO;
         this.prestamoDAO = prestamoDAO;
+        this.descuentoNominaDAO = descuentoNominaDAO;
     }
 
     private Empleado obtenerEmpleadoActivoValido(int idEmpleado) {
@@ -129,9 +136,14 @@ public class AfiliacionServiceImpl implements AfiliacionService {
 
         afiliacionDAO.sumarAporteASaldo(afiliacion.getIdAfiliacion(), montoAporte);
 
-        // [MOMENTÁNEO]: Se reemplazará por DescuentoNominaDAO al construir el Módulo 3.6
-        String concepto = "Aporte mensual fondo de empleados (" + periodo + ")";
-        afiliacionDAO.registrarmovimientoAporteProvisional(idEmpleado, periodo, concepto, montoAporte);
+        String periodoLimpio = periodo.trim();
+        DescuentoNomina movimiento = new DescuentoNomina();
+        movimiento.setIdEmpleado(idEmpleado);
+        movimiento.setIdPrestamo(null);
+        movimiento.setPeriodo(periodoLimpio);
+        movimiento.setConcepto("Aporte mensual fondo de empleados (" + periodoLimpio + ")");
+        movimiento.setValor(montoAporte);
+        descuentoNominaDAO.insertar(movimiento);
 
         return afiliacionDAO.buscarPorId(afiliacion.getIdAfiliacion()).orElse(afiliacion);
     }

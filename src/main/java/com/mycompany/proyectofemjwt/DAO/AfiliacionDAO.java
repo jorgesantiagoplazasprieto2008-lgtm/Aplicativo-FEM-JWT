@@ -21,11 +21,4 @@ public interface AfiliacionDAO {
     void actualizarAporteMensual(int idAfiliacion, BigDecimal nuevoAporte);
 
     void sumarAporteASaldo(int idAfiliacion, BigDecimal montoAporte);
-
-    /**
-     * [MOMENTÁNEO] RF-06: Registra el aporte en descuento_nomina (id_prestamo = NULL).
-     * Se reemplazará por DescuentoNominaDAO al construir el Módulo 3.6.
-     */
-    @Deprecated(forRemoval = true)
-    void registrarmovimientoAporteProvisional(int idEmpleado, String periodo, String concepto, BigDecimal valor);
 }

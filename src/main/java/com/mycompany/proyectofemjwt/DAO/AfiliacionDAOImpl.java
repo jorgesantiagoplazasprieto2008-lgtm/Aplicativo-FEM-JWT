@@ -144,22 +144,5 @@ public class AfiliacionDAOImpl implements AfiliacionDAO {
             throw new DataAcessException("Error al incrementar el saldo de ahorro del afiliado.", ex);
         }
     }
-
-    @Override
-    @Deprecated(forRemoval = true)
-    public void registrarmovimientoAporteProvisional(int idEmpleado, String periodo, String concepto, BigDecimal valor) {
-        String cons = "INSERT INTO descuento_nomina (id_empleado, id_prestamo, periodo, concepto, valor) " + "VALUES (?, ?, ?, ?, ?)";
-        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(cons)) {
-            ps.setInt(1, idEmpleado);
-            ps.setNull(2, Types.INTEGER);
-            ps.setString(3, periodo);
-            ps.setString(4, concepto);
-            ps.setBigDecimal(5, valor);
-
-            ps.executeUpdate();
-        } catch (SQLException ex) {
-            throw new DataAcessException("Error provisional al registrar el aporte en descuento_nomina.", ex);
-        }
-    }
 }
 

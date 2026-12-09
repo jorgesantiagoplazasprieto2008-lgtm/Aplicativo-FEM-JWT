@@ -107,10 +107,11 @@
     <body>
         <div class="container">
             <header>
-                <div style="display: flex; gap: 15px;">
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
                     <a href="/afiliaciones.html" style="color: #bfdbfe;">Afiliación y Ahorro (Módulo 3.2)</a>
-                    <a href="/firmas.html" style="color: #bfdbfe;">Ir a Firmas (Módulo 5)</a>
                     <a href="/prestamos.html" style="color: #bfdbfe;">Préstamos (Módulo 3.3)</a>
+                    <a href="/firmas.html" style="color: #bfdbfe;">Firmas OTP (Módulo 3.5)</a>
+                    <a href="/nomina.html" style="color: #bfdbfe;">Nómina (Módulo 3.6)</a>
                 </div>
                 <div>
                     <strong>FEM - Empleados y Cargos</strong>
@@ -246,7 +247,6 @@
                         <td>$${Number(e.salario).toLocaleString('es-CO')}</td>
                         <td>${e.activo ? 'Activo' : 'Inactivo'}</td>
                     </tr>
-                    cargarEstadoActualizacion(id);
                 `).join('');
             }
 
@@ -264,6 +264,7 @@
                 document.getElementById('fechaNacimiento').value = e.fechaNacimiento || '';
                 document.getElementById('cargoId').value = e.cargoId;
                 document.getElementById('salario').value = e.salario;
+                cargarEstadoActualizacion(id);
             }
 
             function obtenerDatosFormulario() {

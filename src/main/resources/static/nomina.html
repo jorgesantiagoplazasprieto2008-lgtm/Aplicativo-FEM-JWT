@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FEM - Descuentos por Nómina y Reportes</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #f8fafc; margin: 0; padding: 20px; color: #1e293b; }
+        .container { max-width: 1100px; margin: 0 auto; }
+        header { display: flex; justify-content: space-between; align-items: center; background: #1e3a8a; color: white; padding: 1rem 1.5rem; border-radius: 8px; margin-bottom: 20px; }
+        .nav-links a { color: #bfdbfe; text-decoration: none; margin-right: 15px; font-weight: 600; }
+        .card { background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 20px; }
+        .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        input { padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; }
+        button { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+        .btn-primary { background: #2563eb; color: white; }
+        .btn-success { background: #16a34a; color: white; }
+        .btn-danger { background: #dc2626; color: white; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
+        th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+        th { background: #f1f5f9; }
+        .total-box { margin-top: 12px; font-size: 1.1rem; font-weight: 700; color: #1e3a8a; }
+        .msg { margin-top: 10px; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <strong>FEM - Módulo 6: Descuentos por Nómina y Reportes</strong>
+                <div class="nav-links" style="margin-top: 5px;">
+                    <a href="/empleados.html">Empleados</a>
+                    <a href="/afiliaciones.html">Afiliación y Ahorro</a>
+                    <a href="/prestamos.html">Préstamos</a>
+                    <a href="/firmas.html">Firmas</a>
+                </div>
+            </div>
+            <button class="btn-danger" onclick="cerrarSesion()">Cerrar Sesión</button>
+        </header>
+
+        <div class="card">
+            <h3>1. Generar y Consultar Descuentos por Período</h3>
+            <div class="row">
+                <label for="periodo">Período (YYYY-MM):</label>
+                <input type="text" id="periodo" placeholder="Ej. 2026-12" value="2026-12">
+                <button class="btn-success" onclick="generarNomina()">Generar Descuentos</button>
+                <button class="btn-primary" onclick="consultarReporte()">Consultar Período</button>
+            </div>
+            <div id="mensaje" class="msg"></div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Empleado</th><th>Concepto</th><th>Préstamo #</th><th>Valor</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaDescuentos"></tbody>
+            </table>
+            <div id="totalRecaudado" class="total-box"></div>
+        </div>
+
+        <div class="card">
+            <h3>2. Reporte de Préstamos por Tipo y Estado</h3>
+            <button class="btn-primary" onclick="cargarReportePrestamos()">Actualizar Reporte</button>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tipo de Préstamo</th><th>Estado</th><th>Cantidad</th><th>Total Monto</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaPrestamos"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('jwt_token');
+        if (!token) window.location.href = '/index.html';
+
+        function headersAuth() {
+            return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+        }
+
+        async function apiFetch(url, options = {}) {
+            const res = await fetch(url, { ...options, headers: headersAuth() });
+            if (res.status === 401) { cerrarSesion(); return null; }
+            return res;
+        }
+
+        async function generarNomina() {
+            const periodo = encodeURIComponent(document.getElementById('periodo').value.trim());
+            const res = await apiFetch(`/api/nomina/generar?periodo=${periodo}`, { method: 'POST' });
+            if (!res) return;
+            const data = await res.json();
+            mostrarMensaje(data.mensaje || data.error, !res.ok);
+            if (res.ok) consultarReporte();
+        }
+
+        async function consultarReporte() {
+            const periodo = encodeURIComponent(document.getElementById('periodo').value.trim());
+            const res = await apiFetch(`/api/nomina/reporte?periodo=${periodo}`);
+            if (!res) return;
+            const data = await res.json();
+            if (!res.ok) {
+                mostrarMensaje(data.error || 'Error al consultar.', true);
+                return;
+            }
+            document.getElementById('tablaDescuentos').innerHTML = data.descuentos.map(d => `
+                <tr>
+                    <td>${d.idDescuento}</td>
+                    <td>${d.nombreEmpleado || ''}</td>
+                    <td>${d.concepto}</td>
+                    <td>${d.idPrestamo ? '#' + d.idPrestamo : '-'}</td>
+                    <td>$${Number(d.valor).toLocaleString('es-CO')}</td>
+                </tr>
+            `).join('');
+            document.getElementById('totalRecaudado').textContent =
+                `Total recaudado en ${data.periodo}: $${Number(data.totalRecaudado).toLocaleString('es-CO')}`;
+        }
+
+        async function cargarReportePrestamos() {
+            const res = await apiFetch('/api/nomina/reporte-prestamos');
+            if (!res) return;
+            const lista = await res.json();
+            document.getElementById('tablaPrestamos').innerHTML = lista.map(r => `
+                <tr>
+                    <td>${r.tipo}</td>
+                    <td><strong>${String(r.estado).toUpperCase()}</strong></td>
+                    <td>${r.cantidad}</td>
+                    <td>$${Number(r.totalMonto).toLocaleString('es-CO')}</td>
+                </tr>
+            `).join('');
+        }
+
+        function mostrarMensaje(texto, esError) {
+            const div = document.getElementById('mensaje');
+            div.style.color = esError ? '#dc2626' : '#16a34a';
+            div.textContent = texto;
+        }
+
+        function cerrarSesion() {
+            localStorage.clear();
+            window.location.href = '/index.html';
+        }
+
+        cargarReportePrestamos();
+    </script>
+</body>
+</html>

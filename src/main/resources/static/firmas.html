@@ -1,429 +1,462 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FEM · Firma Digital de Préstamos</title>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>FEM · Firma Digital de Préstamos</title>
 
-    <link rel="stylesheet" href="/css/styles.css">
+        <link rel="stylesheet" href="/css/styles.css">
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        fem: { 900:'#14532d', 700:'#166534', 500:'#15803d', 300:'#86efac', 50:'#f0fdf4' }
-                    },
-                    fontFamily: { sans: ['Segoe UI','system-ui','sans-serif'] }
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            fem: {900: '#14532d', 700: '#166534', 500: '#15803d', 300: '#86efac', 50: '#f0fdf4'}
+                        },
+                        fontFamily: {sans: ['Segoe UI', 'system-ui', 'sans-serif']}
+                    }
                 }
-            }
-        };
-    </script>
-</head>
-<body class="bg-slate-100 text-slate-800 antialiased" data-role="admin">
+            };
+        </script>
+    </head>
+    <body class="bg-slate-100 text-slate-800 antialiased" data-role="admin">
 
-    <!-- ===================== TOPBAR ===================== -->
-    <header class="bg-fem-900 text-white shadow-md">
-        <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between gap-4 flex-wrap">
-            <a href="/index.html" class="flex items-center gap-3 no-underline text-white">
-                <span class="w-9 h-9 rounded-lg bg-fem-300 text-fem-900 font-extrabold grid place-items-center">F</span>
-                <span class="text-lg font-bold tracking-tight">Fondo de Empleados FEM</span>
-            </a>
-
-            <nav class="flex items-center gap-1 text-sm font-medium" aria-label="Navegación principal">
-                <a href="/empleados.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Empleados</a>
-                <a href="/afiliaciones.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Afiliación y Ahorro</a>
-                <a href="/prestamos.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Préstamos</a>
-                <a href="/firmas.html" class="px-3 py-2 rounded-md bg-white/15 text-white no-underline" aria-current="page">Firmas OTP</a>
-                <a href="/nomina.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Nómina</a>
-            </nav>
-
-            <div class="flex items-center gap-3">
-                <div id="userBadge" class="hidden md:flex items-center gap-2 bg-white/10 rounded-full pl-1 pr-3 py-1">
-                    <span class="user-avatar w-7 h-7 rounded-full bg-fem-300 text-fem-900 grid place-items-center text-xs font-bold">?</span>
-                    <span class="text-sm leading-tight">
-                        <span id="userName" class="user-name font-semibold block">Invitado</span>
-                        <span id="userRole" class="user-role text-fem-300 text-xs block">—</span>
-                    </span>
-                </div>
-                <a href="#" onclick="cerrarSesion()"
-                   class="btn-logout text-sm px-3 py-2 rounded-md border border-fem-300/40 text-fem-300 hover:bg-red-600 hover:text-white hover:border-red-600 transition no-underline">
-                    Cerrar sesión
+        <!-- ===================== TOPBAR ===================== -->
+        <header class="bg-fem-900 text-white shadow-md">
+            <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between gap-4 flex-wrap">
+                <a href="/index.html" class="flex items-center gap-3 no-underline text-white">
+                    <span class="w-9 h-9 rounded-lg bg-fem-300 text-fem-900 font-extrabold grid place-items-center">F</span>
+                    <span class="text-lg font-bold tracking-tight">Fondo de Empleados FEM</span>
                 </a>
-            </div>
-        </div>
-    </header>
 
-    <!-- ===================== HEADER DE PÁGINA ===================== -->
-    <section class="page-header border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-6 py-6">
-            <h1 class="page-title text-2xl font-bold text-fem-900">Firma digital de préstamos</h1>
-            <p class="page-subtitle text-slate-500 mt-1">Doble firma con código OTP por WhatsApp: empleado y gerente deben firmar para aprobar el préstamo.</p>
+                <nav class="flex items-center gap-1 text-sm font-medium" aria-label="Navegación principal">
+                    <a href="/empleados.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Empleados</a>
+                    <a href="/afiliaciones.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Afiliación y Ahorro</a>
+                    <a href="/prestamos.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Préstamos</a>
+                    <a href="/firmas.html" class="px-3 py-2 rounded-md bg-white/15 text-white no-underline" aria-current="page">Firmas OTP</a>
+                    <a href="/nomina.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Nómina</a>
+                </nav>
 
-            <ol class="stepper mt-4">
-                <li class="active"><span class="step-num">1</span><span class="font-medium text-fem-900">Seleccionar préstamo</span></li>
-                <li class="step-line"></li>
-                <li><span class="step-num">2</span><span>Firma empleado</span></li>
-                <li class="step-line"></li>
-                <li><span class="step-num">3</span><span>Firma gerente</span></li>
-                <li class="step-line"></li>
-                <li><span class="step-num">4</span><span>Descargar PDF</span></li>
-            </ol>
-        </div>
-    </section>
-
-    <main class="max-w-7xl mx-auto px-6 py-6 space-y-6">
-
-        <!-- ============ TABLA DE PRÉSTAMOS ============ -->
-        <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
-                <div>
-                    <h2 class="text-lg font-semibold text-fem-900">1. Selecciona un préstamo</h2>
-                    <p class="text-sm text-slate-500">Elige el préstamo que deseas firmar o cuyo documento quieras descargar.</p>
-                </div>
-                <div class="flex items-center gap-3 text-xs text-slate-500">
-                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-fem-500"></span> Firmado</span>
-                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Pendiente</span>
+                <div class="flex items-center gap-3">
+                    <div id="userBadge" class="hidden md:flex items-center gap-2 bg-white/10 rounded-full pl-1 pr-3 py-1">
+                        <span class="user-avatar w-7 h-7 rounded-full bg-fem-300 text-fem-900 grid place-items-center text-xs font-bold">?</span>
+                        <span class="text-sm leading-tight">
+                            <span id="userName" class="user-name font-semibold block">Invitado</span>
+                            <span id="userRole" class="user-role text-fem-300 text-xs block">—</span>
+                        </span>
+                    </div>
+                    <a href="#" onclick="cerrarSesion()"
+                       class="btn-logout text-sm px-3 py-2 rounded-md border border-fem-300/40 text-fem-300 hover:bg-red-600 hover:text-white hover:border-red-600 transition no-underline">
+                        Cerrar sesión
+                    </a>
                 </div>
             </div>
+        </header>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm">
-                    <thead class="bg-slate-50 text-slate-600">
-                        <tr>
-                            <th class="text-left px-4 py-3 font-semibold">ID</th>
-                            <th class="text-left px-4 py-3 font-semibold">Empleado</th>
-                            <th class="text-left px-4 py-3 font-semibold">Tipo</th>
-                            <th class="text-right px-4 py-3 font-semibold">Monto</th>
-                            <th class="text-right px-4 py-3 font-semibold">Plazo</th>
-                            <th class="text-right px-4 py-3 font-semibold">Cuota</th>
-                            <th class="text-center px-4 py-3 font-semibold">Firmas</th>
-                            <th class="text-left px-4 py-3 font-semibold">Estado</th>
-                            <th class="text-center px-4 py-3 font-semibold">PDF</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tablaPrestamos" class="divide-y divide-slate-100">
-                        <tr><td colspan="9" class="px-4 py-10 text-center text-slate-400">Cargando préstamos…</td></tr>
-                    </tbody>
-                </table>
+        <!-- ===================== HEADER DE PÁGINA ===================== -->
+        <section class="page-header border-b border-slate-200">
+            <div class="max-w-7xl mx-auto px-6 py-6">
+                <h1 class="page-title text-2xl font-bold text-fem-900">Firma digital de préstamos</h1>
+                <p class="page-subtitle text-slate-500 mt-1">Doble firma con código OTP por WhatsApp: empleado y gerente deben firmar para aprobar el préstamo.</p>
+
+                <ol class="stepper mt-4">
+                    <li class="active"><span class="step-num">1</span><span class="font-medium text-fem-900">Seleccionar préstamo</span></li>
+                    <li class="step-line"></li>
+                    <li><span class="step-num">2</span><span>Firma empleado</span></li>
+                    <li class="step-line"></li>
+                    <li><span class="step-num">3</span><span>Firma gerente</span></li>
+                    <li class="step-line"></li>
+                    <li><span class="step-num">4</span><span>Descargar PDF</span></li>
+                </ol>
             </div>
         </section>
 
-        <!-- ============ PANEL DE DOBLE FIRMA ============ -->
-        <section id="panelDetalle" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hidden">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between flex-wrap gap-3">
-                <div>
-                    <h2 class="text-lg font-semibold text-fem-900">2. Doble firma OTP · Préstamo #<span id="lblIdPrestamo">—</span></h2>
-                    <p class="text-sm text-slate-500">Primero firma el empleado, luego la gerente. El préstamo se aprueba con las dos firmas.</p>
-                </div>
-                <span id="badgeProgreso" class="badge badge-pendiente">0 de 2 firmas</span>
-            </div>
+        <main class="max-w-7xl mx-auto px-6 py-6 space-y-6">
 
-            <div class="px-6 py-5">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-
-                    <!-- Firma del empleado -->
-                    <div class="rounded-xl border border-slate-200 bg-slate-50 p-5" id="panelEmpleado">
-                        <div class="flex items-center justify-between mb-3">
-                            <h3 class="font-semibold text-fem-900 flex items-center gap-2">
-                                <span class="w-7 h-7 rounded-full bg-fem-700 text-white grid place-items-center text-xs font-bold">1</span>
-                                Firma del empleado
-                            </h3>
-                            <span id="estadoEmpleado" class="badge badge-pendiente">Pendiente</span>
-                        </div>
-
-                        <button type="button"
-                                class="w-full px-4 py-2 rounded-lg bg-fem-700 hover:bg-fem-500 text-white font-semibold shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
-                                onclick="enviarOtp('empleado')">
-                            Enviar código por WhatsApp
-                        </button>
-
-                        <div class="mt-3 flex gap-2">
-                            <input type="text" id="otpEmpleado" maxlength="6" inputmode="numeric" pattern="\d{6}"
-                                   placeholder="000000"
-                                   class="otp-input flex-1 px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition text-center font-mono text-lg">
-                            <button type="button"
-                                    class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm transition"
-                                    onclick="validarOtp('empleado')">
-                                Firmar
-                            </button>
-                        </div>
-                        <p class="text-xs text-slate-500 mt-2">El código llega al celular registrado del empleado. Expira en 10 min.</p>
+            <!-- ============ TABLA DE PRÉSTAMOS ============ -->
+            <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+                    <div>
+                        <h2 class="text-lg font-semibold text-fem-900">1. Selecciona un préstamo</h2>
+                        <p class="text-sm text-slate-500">Elige el préstamo que deseas firmar o cuyo documento quieras descargar.</p>
                     </div>
-
-                    <!-- Firma de la gerente -->
-                    <div class="rounded-xl border border-slate-200 bg-slate-50 p-5" id="panelGerente">
-                        <div class="flex items-center justify-between mb-3">
-                            <h3 class="font-semibold text-fem-900 flex items-center gap-2">
-                                <span class="w-7 h-7 rounded-full bg-fem-700 text-white grid place-items-center text-xs font-bold">2</span>
-                                Firma de la gerente
-                            </h3>
-                            <span id="estadoGerente" class="badge badge-pendiente">Pendiente</span>
-                        </div>
-
-                        <button type="button"
-                                class="w-full px-4 py-2 rounded-lg bg-fem-700 hover:bg-fem-500 text-white font-semibold shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
-                                onclick="enviarOtp('gerente')">
-                            Enviar código por WhatsApp
-                        </button>
-
-                        <div class="mt-3 flex gap-2">
-                            <input type="text" id="otpGerente" maxlength="6" inputmode="numeric" pattern="\d{6}"
-                                   placeholder="000000"
-                                   class="otp-input flex-1 px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition text-center font-mono text-lg">
-                            <button type="button"
-                                    class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm transition"
-                                    onclick="validarOtp('gerente')">
-                                Firmar
-                            </button>
-                        </div>
-                        <p class="text-xs text-slate-500 mt-2">Se envía al celular de la gerente del fondo. Expira en 10 min.</p>
+                    <div class="flex items-center gap-3 text-xs text-slate-500">
+                        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-fem-500"></span> Firmado</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Pendiente</span>
                     </div>
                 </div>
 
-                <!-- Mensaje de estado del flujo -->
-                <div id="mensaje" class="msg mt-4 text-sm font-semibold" role="status" aria-live="polite"></div>
-
-                <!-- Historial de firmas -->
-                <h3 class="mt-6 mb-2 text-sm font-semibold text-fem-900">Historial de firmas</h3>
-                <div class="overflow-x-auto rounded-lg border border-slate-200">
+                <div class="overflow-x-auto">
                     <table class="w-full text-sm">
                         <thead class="bg-slate-50 text-slate-600">
                             <tr>
-                                <th class="text-left px-3 py-2 font-semibold">Firmante</th>
-                                <th class="text-left px-3 py-2 font-semibold">Enviado</th>
-                                <th class="text-left px-3 py-2 font-semibold">Firmado</th>
-                                <th class="text-left px-3 py-2 font-semibold">Estado</th>
+                                <th class="text-left px-4 py-3 font-semibold">ID</th>
+                                <th class="text-left px-4 py-3 font-semibold">Empleado</th>
+                                <th class="text-left px-4 py-3 font-semibold">Tipo</th>
+                                <th class="text-right px-4 py-3 font-semibold">Monto</th>
+                                <th class="text-right px-4 py-3 font-semibold">Plazo</th>
+                                <th class="text-right px-4 py-3 font-semibold">Cuota</th>
+                                <th class="text-center px-4 py-3 font-semibold">Firmas</th>
+                                <th class="text-left px-4 py-3 font-semibold">Estado</th>
+                                <th class="text-center px-4 py-3 font-semibold">PDF</th>
                             </tr>
                         </thead>
-                        <tbody id="tablaFirmas" class="divide-y divide-slate-100">
-                            <tr><td colspan="4" class="px-3 py-6 text-center text-slate-400">Sin firmas registradas.</td></tr>
+                        <tbody id="tablaPrestamos" class="divide-y divide-slate-100">
+                            <tr><td colspan="9" class="px-4 py-10 text-center text-slate-400">Cargando préstamos…</td></tr>
                         </tbody>
                     </table>
                 </div>
+            </section>
 
-                <!-- Banner de PDF cuando esté aprobado -->
-                <div id="bannerPdf" class="hidden mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 flex items-center justify-between gap-3 flex-wrap">
-                    <div class="flex items-center gap-3">
-                        <span class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 grid place-items-center font-bold">✓</span>
-                        <div>
-                            <p class="font-semibold text-emerald-900">Préstamo aprobado con doble firma</p>
-                            <p class="text-sm text-emerald-700">Ya puedes descargar el pagaré firmado en PDF.</p>
+            <!-- ============ PANEL DE DOBLE FIRMA ============ -->
+            <section id="panelDetalle" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hidden">
+                <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between flex-wrap gap-3">
+                    <div>
+                        <h2 class="text-lg font-semibold text-fem-900">2. Doble firma OTP · Préstamo #<span id="lblIdPrestamo">—</span></h2>
+                        <p class="text-sm text-slate-500">Primero firma el empleado, luego la gerente. El préstamo se aprueba con las dos firmas.</p>
+                    </div>
+                    <span id="badgeProgreso" class="badge badge-pendiente">0 de 2 firmas</span>
+                </div>
+
+                <div class="px-6 py-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                        <!-- Firma del empleado -->
+                        <div class="rounded-xl border border-slate-200 bg-slate-50 p-5" id="panelEmpleado">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-semibold text-fem-900 flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-full bg-fem-700 text-white grid place-items-center text-xs font-bold">1</span>
+                                    Firma del empleado
+                                </h3>
+                                <span id="estadoEmpleado" class="badge badge-pendiente">Pendiente</span>
+                            </div>
+
+                            <button type="button"
+                                    class="w-full px-4 py-2 rounded-lg bg-fem-700 hover:bg-fem-500 text-white font-semibold shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
+                                    onclick="enviarOtp('empleado')">
+                                Enviar código por WhatsApp
+                            </button>
+
+                            <div class="mt-3 flex gap-2">
+                                <input type="text" id="otpEmpleado" maxlength="6" inputmode="numeric" pattern="\d{6}"
+                                       placeholder="000000"
+                                       class="otp-input flex-1 px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition text-center font-mono text-lg">
+                                <button type="button"
+                                        class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm transition"
+                                        onclick="validarOtp('empleado')">
+                                    Firmar
+                                </button>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-2">El código llega al celular registrado del empleado. Expira en 10 min.</p>
+                        </div>
+
+                        <!-- Firma de la gerente -->
+                        <div class="rounded-xl border border-slate-200 bg-slate-50 p-5" id="panelGerente">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-semibold text-fem-900 flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-full bg-fem-700 text-white grid place-items-center text-xs font-bold">2</span>
+                                    Firma de la gerente
+                                </h3>
+                                <span id="estadoGerente" class="badge badge-pendiente">Pendiente</span>
+                            </div>
+
+                            <button type="button"
+                                    class="w-full px-4 py-2 rounded-lg bg-fem-700 hover:bg-fem-500 text-white font-semibold shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
+                                    onclick="enviarOtp('gerente')">
+                                Enviar código por WhatsApp
+                            </button>
+
+                            <div class="mt-3 flex gap-2">
+                                <input type="text" id="otpGerente" maxlength="6" inputmode="numeric" pattern="\d{6}"
+                                       placeholder="000000"
+                                       class="otp-input flex-1 px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition text-center font-mono text-lg">
+                                <button type="button"
+                                        class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm transition"
+                                        onclick="validarOtp('gerente')">
+                                    Firmar
+                                </button>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-2">Se envía al celular de la gerente del fondo. Expira en 10 min.</p>
                         </div>
                     </div>
-                    <button type="button"
-                            class="px-4 py-2 rounded-lg bg-fem-900 hover:bg-fem-700 text-white font-semibold shadow-sm transition"
-                            onclick="descargarPdf(idPrestamoActual)">
-                        Descargar PDF
-                    </button>
+
+                    <!-- Mensaje de estado del flujo -->
+                    <div id="mensaje" class="msg mt-4 text-sm font-semibold" role="status" aria-live="polite"></div>
+
+                    <!-- Historial de firmas -->
+                    <h3 class="mt-6 mb-2 text-sm font-semibold text-fem-900">Historial de firmas</h3>
+                    <div class="overflow-x-auto rounded-lg border border-slate-200">
+                        <table class="w-full text-sm">
+                            <thead class="bg-slate-50 text-slate-600">
+                                <tr>
+                                    <th class="text-left px-3 py-2 font-semibold">Firmante</th>
+                                    <th class="text-left px-3 py-2 font-semibold">Enviado</th>
+                                    <th class="text-left px-3 py-2 font-semibold">Firmado</th>
+                                    <th class="text-left px-3 py-2 font-semibold">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaFirmas" class="divide-y divide-slate-100">
+                                <tr><td colspan="4" class="px-3 py-6 text-center text-slate-400">Sin firmas registradas.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Banner de PDF cuando esté aprobado -->
+                    <div id="bannerPdf" class="hidden mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 flex items-center justify-between gap-3 flex-wrap">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 grid place-items-center font-bold">✓</span>
+                            <div>
+                                <p class="font-semibold text-emerald-900">Préstamo aprobado con doble firma</p>
+                                <p class="text-sm text-emerald-700">Ya puedes descargar el pagaré firmado en PDF.</p>
+                            </div>
+                        </div>
+                        <button type="button"
+                                class="px-4 py-2 rounded-lg bg-fem-900 hover:bg-fem-700 text-white font-semibold shadow-sm transition"
+                                onclick="descargarPdf(idPrestamoActual)">
+                            Descargar PDF
+                        </button>
+                    </div>
                 </div>
-            </div>
-        </section>
-    </main>
+            </section>
+        </main>
 
-    <!-- ===================== TOASTS ===================== -->
-    <div id="toasts" class="fixed bottom-5 right-5 space-y-2 z-50" aria-live="polite" aria-atomic="true"></div>
+        <!-- ===================== TOASTS ===================== -->
+        <div id="toasts" class="fixed bottom-5 right-5 space-y-2 z-50" aria-live="polite" aria-atomic="true"></div>
 
-    <!-- ===================== SCRIPT ORIGINAL + MEJORAS ===================== -->
-    <script>
-        const token = localStorage.getItem('jwt_token');
-        if (!token) window.location.href = '/index.html';
+        <!-- ===================== SCRIPT ORIGINAL + MEJORAS ===================== -->
+        <script>
+            // En la parte superior del <script> de cada página
+            (function aplicarRol() {
+                const token = localStorage.getItem('jwt_token');
+                if (!token)
+                    return;
+                try {
+                    const payload = JSON.parse(atob(token.split('.')[1]));
+                    document.body.dataset.role = (payload.rol || 'EMPLEADO').toLowerCase();
+                } catch {
+                }
+            })();
+            const token = localStorage.getItem('jwt_token');
+            if (!token)
+                window.location.href = '/index.html';
 
-        let idPrestamoActual = null;
+            let idPrestamoActual = null;
 
-        function headersAuth() {
-            return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
-        }
-
-        async function apiFetch(url, options = {}) {
-            const res = await fetch(url, { ...options, headers: headersAuth() });
-            if (res.status === 401) { cerrarSesion(); return null; }
-            return res;
-        }
-
-        async function cargarPrestamos() {
-            const res = await apiFetch('/api/firmas/prestamos');
-            if (!res) return;
-            const lista = await res.json();
-
-            const tbody = document.getElementById('tablaPrestamos');
-            if (lista.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-10 text-center text-slate-400">No hay préstamos registrados.</td></tr>`;
-                return;
+            function headersAuth() {
+                return {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token};
             }
 
-            tbody.innerHTML = lista.map(p => {
-                const firmado = (p.firmasEmpleado ? 1 : 0) + (p.firmasGerente ? 1 : 0);
-                const puntos = '●'.repeat(firmado) + '○'.repeat(2 - firmado);
-                const pdfBtn = p.estado === 'aprobado'
-                    ? `<button class="px-2 py-1 rounded-md bg-fem-900 hover:bg-fem-700 text-white text-xs font-semibold transition"
-                              onclick="event.stopPropagation(); descargarPdf(${p.idPrestamo})">PDF</button>`
-                    : '<span class="text-xs text-slate-400">—</span>';
-
-                return `
-                    <tr class="hover:bg-fem-50 cursor-pointer transition" onclick="seleccionarPrestamo(${p.idPrestamo})">
-                        <td class="px-4 py-3">${p.idPrestamo}</td>
-                        <td class="px-4 py-3">${p.nombreEmpleado || ''}</td>
-                        <td class="px-4 py-3">${p.nombreTipoPrestamo || ''}</td>
-                        <td class="px-4 py-3 text-right">$${Number(p.monto).toLocaleString('es-CO')}</td>
-                        <td class="px-4 py-3 text-right">${p.plazoMeses} m</td>
-                        <td class="px-4 py-3 text-right">$${Number(p.cuotaMensual).toLocaleString('es-CO')}</td>
-                        <td class="px-4 py-3 text-center font-mono tracking-widest text-fem-700">${puntos}</td>
-                        <td class="px-4 py-3"><span class="badge badge-${p.estado}">${p.estado}</span></td>
-                        <td class="px-4 py-3 text-center">${pdfBtn}</td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        async function seleccionarPrestamo(id) {
-            idPrestamoActual = id;
-            document.getElementById('lblIdPrestamo').textContent = id;
-            document.getElementById('panelDetalle').classList.remove('hidden');
-            document.getElementById('panelDetalle').classList.add('fem-fade-in');
-
-            // Resaltar fila activa
-            document.querySelectorAll('#tablaPrestamos tr').forEach(tr => tr.classList.remove('bg-fem-50'));
-            const idx = Array.from(document.querySelectorAll('#tablaPrestamos tr'))
-                .findIndex(tr => tr.getAttribute('onclick')?.includes(`seleccionarPrestamo(${id})`));
-            if (idx >= 0) document.querySelectorAll('#tablaPrestamos tr')[idx].classList.add('bg-fem-50');
-
-            await cargarFirmas(id);
-            document.getElementById('panelDetalle').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-
-        async function cargarFirmas(id) {
-            const res = await apiFetch(`/api/firmas/prestamo/${id}`);
-            if (!res) return;
-            const firmas = await res.json();
-
-            const tbody = document.getElementById('tablaFirmas');
-            if (!firmas || firmas.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" class="px-3 py-6 text-center text-slate-400">Sin firmas registradas.</td></tr>`;
-            } else {
-                tbody.innerHTML = firmas.map(f => `
-                    <tr>
-                        <td class="px-3 py-2 font-semibold">${(f.firmante || '').toUpperCase()}</td>
-                        <td class="px-3 py-2 text-slate-500">${f.enviadoEl || ''}</td>
-                        <td class="px-3 py-2 text-slate-500">${f.firmadoEl || '-'}</td>
-                        <td class="px-3 py-2"><span class="badge badge-${f.estado}">${f.estado}</span></td>
-                    </tr>
-                `).join('');
+            async function apiFetch(url, options = {}) {
+                const res = await fetch(url, {...options, headers: headersAuth()});
+                if (res.status === 401) {
+                    cerrarSesion();
+                    return null;
+                }
+                return res;
             }
 
-            // Actualizar badges de estado por firmante y progreso
-            const eEmp = firmas.find(f => f.firmante === 'empleado');
-            const eGer = firmas.find(f => f.firmante === 'gerente');
+            async function cargarPrestamos() {
+                const res = await apiFetch('/api/firmas/prestamos');
+                if (!res)
+                    return;
+                const lista = await res.json();
 
-            const actualizarBadge = (idEl, firma) => {
-                const el = document.getElementById(idEl);
-                if (!el) return;
-                if (!firma) { el.className = 'badge badge-pendiente'; el.textContent = 'Pendiente'; return; }
-                const txt = firma.estado === 'firmado' ? 'Firmado' : (firma.estado || 'Pendiente');
-                el.className = `badge badge-${firma.estado || 'pendiente'}`;
-                el.textContent = txt;
-            };
-            actualizarBadge('estadoEmpleado', eEmp);
-            actualizarBadge('estadoGerente', eGer);
+                const tbody = document.getElementById('tablaPrestamos');
+                if (lista.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-10 text-center text-slate-400">No hay préstamos registrados.</td></tr>`;
+                    return;
+                }
 
-            const firmado = (eEmp?.estado === 'firmado' ? 1 : 0) + (eGer?.estado === 'firmado' ? 1 : 0);
-            const prog = document.getElementById('badgeProgreso');
-            if (prog) {
-                prog.textContent = `${firmado} de 2 firmas`;
-                prog.className = `badge ${firmado === 2 ? 'badge-aprobado' : 'badge-pendiente'}`;
+                tbody.innerHTML = lista.map(p => {
+                    const firmado = (p.firmasEmpleado ? 1 : 0) + (p.firmasGerente ? 1 : 0);
+                    const puntos = '●'.repeat(firmado) + '○'.repeat(2 - firmado);
+                    const pdfBtn = p.estado === 'aprobado'
+                            ? `<button class="px-2 py-1 rounded-md bg-fem-900 hover:bg-fem-700 text-white text-xs font-semibold transition"
+                                  onclick="event.stopPropagation(); descargarPdf(${p.idPrestamo})">PDF</button>`
+                            : '<span class="text-xs text-slate-400">—</span>';
+
+                    return `
+                        <tr class="hover:bg-fem-50 cursor-pointer transition" onclick="seleccionarPrestamo(${p.idPrestamo})">
+                            <td class="px-4 py-3">${p.idPrestamo}</td>
+                            <td class="px-4 py-3">${p.nombreEmpleado || ''}</td>
+                            <td class="px-4 py-3">${p.nombreTipoPrestamo || ''}</td>
+                            <td class="px-4 py-3 text-right">$${Number(p.monto).toLocaleString('es-CO')}</td>
+                            <td class="px-4 py-3 text-right">${p.plazoMeses} m</td>
+                            <td class="px-4 py-3 text-right">$${Number(p.cuotaMensual).toLocaleString('es-CO')}</td>
+                            <td class="px-4 py-3 text-center font-mono tracking-widest text-fem-700">${puntos}</td>
+                            <td class="px-4 py-3"><span class="badge badge-${p.estado}">${p.estado}</span></td>
+                            <td class="px-4 py-3 text-center">${pdfBtn}</td>
+                        </tr>
+                    `;
+                }).join('');
             }
 
-            // Banner PDF
-            const banner = document.getElementById('bannerPdf');
-            if (banner) banner.classList.toggle('hidden', firmado !== 2);
-        }
+            async function seleccionarPrestamo(id) {
+                idPrestamoActual = id;
+                document.getElementById('lblIdPrestamo').textContent = id;
+                document.getElementById('panelDetalle').classList.remove('hidden');
+                document.getElementById('panelDetalle').classList.add('fem-fade-in');
 
-        async function enviarOtp(firmante) {
-            if (!idPrestamoActual) {
-                mostrarMensaje('Selecciona primero un préstamo de la tabla.', true);
-                return;
+                // Resaltar fila activa
+                document.querySelectorAll('#tablaPrestamos tr').forEach(tr => tr.classList.remove('bg-fem-50'));
+                const idx = Array.from(document.querySelectorAll('#tablaPrestamos tr'))
+                        .findIndex(tr => tr.getAttribute('onclick')?.includes(`seleccionarPrestamo(${id})`));
+                if (idx >= 0)
+                    document.querySelectorAll('#tablaPrestamos tr')[idx].classList.add('bg-fem-50');
+
+                await cargarFirmas(id);
+                document.getElementById('panelDetalle').scrollIntoView({behavior: 'smooth', block: 'start'});
             }
-            const res = await apiFetch(`/api/firmas/prestamo/${idPrestamoActual}/enviar?firmante=${firmante}`, { method: 'POST' });
-            if (!res) return;
-            const data = await res.json();
-            mostrarMensaje(data.mensaje || data.error, !res.ok);
-            if (!res.ok) toast(data.error || 'No se pudo enviar el código', 'err');
-            else toast('Código enviado por WhatsApp', 'ok');
-            await cargarFirmas(idPrestamoActual);
-        }
 
-        async function validarOtp(firmante) {
-            if (!idPrestamoActual) {
-                mostrarMensaje('Selecciona primero un préstamo de la tabla.', true);
-                return;
+            async function cargarFirmas(id) {
+                const res = await apiFetch(`/api/firmas/prestamo/${id}`);
+                if (!res)
+                    return;
+                const firmas = await res.json();
+
+                const tbody = document.getElementById('tablaFirmas');
+                if (!firmas || firmas.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="4" class="px-3 py-6 text-center text-slate-400">Sin firmas registradas.</td></tr>`;
+                } else {
+                    tbody.innerHTML = firmas.map(f => `
+                        <tr>
+                            <td class="px-3 py-2 font-semibold">${(f.firmante || '').toUpperCase()}</td>
+                            <td class="px-3 py-2 text-slate-500">${f.enviadoEl || ''}</td>
+                            <td class="px-3 py-2 text-slate-500">${f.firmadoEl || '-'}</td>
+                            <td class="px-3 py-2"><span class="badge badge-${f.estado}">${f.estado}</span></td>
+                        </tr>
+                    `).join('');
+                }
+
+                // Actualizar badges de estado por firmante y progreso
+                const eEmp = firmas.find(f => f.firmante === 'empleado');
+                const eGer = firmas.find(f => f.firmante === 'gerente');
+
+                const actualizarBadge = (idEl, firma) => {
+                    const el = document.getElementById(idEl);
+                    if (!el)
+                        return;
+                    if (!firma) {
+                        el.className = 'badge badge-pendiente';
+                        el.textContent = 'Pendiente';
+                        return;
+                    }
+                    const txt = firma.estado === 'firmado' ? 'Firmado' : (firma.estado || 'Pendiente');
+                    el.className = `badge badge-${firma.estado || 'pendiente'}`;
+                    el.textContent = txt;
+                };
+                actualizarBadge('estadoEmpleado', eEmp);
+                actualizarBadge('estadoGerente', eGer);
+
+                const firmado = (eEmp?.estado === 'firmado' ? 1 : 0) + (eGer?.estado === 'firmado' ? 1 : 0);
+                const prog = document.getElementById('badgeProgreso');
+                if (prog) {
+                    prog.textContent = `${firmado} de 2 firmas`;
+                    prog.className = `badge ${firmado === 2 ? 'badge-aprobado' : 'badge-pendiente'}`;
+                }
+
+                // Banner PDF
+                const banner = document.getElementById('bannerPdf');
+                if (banner)
+                    banner.classList.toggle('hidden', firmado !== 2);
             }
-            const inputId = firmante === 'empleado' ? 'otpEmpleado' : 'otpGerente';
-            const codigo = document.getElementById(inputId).value.trim();
-            if (!/^\d{6}$/.test(codigo)) {
-                mostrarMensaje('El código debe tener 6 dígitos numéricos.', true);
-                return;
+
+            async function enviarOtp(firmante) {
+                if (!idPrestamoActual) {
+                    mostrarMensaje('Selecciona primero un préstamo de la tabla.', true);
+                    return;
+                }
+                const res = await apiFetch(`/api/firmas/prestamo/${idPrestamoActual}/enviar?firmante=${firmante}`, {method: 'POST'});
+                if (!res)
+                    return;
+                const data = await res.json();
+                mostrarMensaje(data.mensaje || data.error, !res.ok);
+                if (!res.ok)
+                    toast(data.error || 'No se pudo enviar el código', 'err');
+                else
+                    toast('Código enviado por WhatsApp', 'ok');
+                await cargarFirmas(idPrestamoActual);
             }
-            const res = await apiFetch(`/api/firmas/prestamo/${idPrestamoActual}/validar`, {
-                method: 'POST',
-                body: JSON.stringify({ firmante, codigo })
-            });
-            if (!res) return;
-            const data = await res.json();
-            mostrarMensaje(data.mensaje || data.error, !res.ok);
-            if (!res.ok) toast(data.error || 'Código inválido', 'err');
-            else toast('Firma registrada correctamente', 'ok');
-            if (res.ok) document.getElementById(inputId).value = '';
-            await cargarFirmas(idPrestamoActual);
-            await cargarPrestamos();
-        }
 
-        async function descargarPdf(id) {
-            const res = await fetch(`/api/firmas/prestamo/${id}/pdf`, {
-                headers: { 'Authorization': 'Bearer ' + token }
-            });
-            if (!res.ok) {
-                const err = await res.json().catch(() => ({}));
-                mostrarMensaje(err.error || 'No se pudo descargar el PDF.', true);
-                toast(err.error || 'No se pudo descargar el PDF.', 'err');
-                return;
+            async function validarOtp(firmante) {
+                if (!idPrestamoActual) {
+                    mostrarMensaje('Selecciona primero un préstamo de la tabla.', true);
+                    return;
+                }
+                const inputId = firmante === 'empleado' ? 'otpEmpleado' : 'otpGerente';
+                const codigo = document.getElementById(inputId).value.trim();
+                if (!/^\d{6}$/.test(codigo)) {
+                    mostrarMensaje('El código debe tener 6 dígitos numéricos.', true);
+                    return;
+                }
+                const res = await apiFetch(`/api/firmas/prestamo/${idPrestamoActual}/validar`, {
+                    method: 'POST',
+                    body: JSON.stringify({firmante, codigo})
+                });
+                if (!res)
+                    return;
+                const data = await res.json();
+                mostrarMensaje(data.mensaje || data.error, !res.ok);
+                if (!res.ok)
+                    toast(data.error || 'Código inválido', 'err');
+                else
+                    toast('Firma registrada correctamente', 'ok');
+                if (res.ok)
+                    document.getElementById(inputId).value = '';
+                await cargarFirmas(idPrestamoActual);
+                await cargarPrestamos();
             }
-            const blob = await res.blob();
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `pagare_prestamo_${id}.pdf`;
-            a.click();
-            toast('PDF descargado', 'ok');
-        }
 
-        function mostrarMensaje(texto, esError) {
-            const div = document.getElementById('mensaje');
-            if (!div) return;
-            div.style.color = esError ? '#dc2626' : '#16a34a';
-            div.textContent = texto;
-        }
+            async function descargarPdf(id) {
+                const res = await fetch(`/api/firmas/prestamo/${id}/pdf`, {
+                    headers: {'Authorization': 'Bearer ' + token}
+                });
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    mostrarMensaje(err.error || 'No se pudo descargar el PDF.', true);
+                    toast(err.error || 'No se pudo descargar el PDF.', 'err');
+                    return;
+                }
+                const blob = await res.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `pagare_prestamo_${id}.pdf`;
+                a.click();
+                toast('PDF descargado', 'ok');
+            }
 
-        /* ===== Helper de toasts (si no lo tienes global) ===== */
-        function toast(mensaje, tipo = 'ok', duracion = 3500) {
-            const cont = document.getElementById('toasts');
-            if (!cont) return;
-            const t = document.createElement('div');
-            t.className = `toast ${tipo}`;
-            t.textContent = mensaje;
-            cont.appendChild(t);
-            setTimeout(() => {
-                t.classList.add('toast-out');
-                setTimeout(() => t.remove(), 200);
-            }, duracion);
-        }
+            function mostrarMensaje(texto, esError) {
+                const div = document.getElementById('mensaje');
+                if (!div)
+                    return;
+                div.style.color = esError ? '#dc2626' : '#16a34a';
+                div.textContent = texto;
+            }
 
-        function cerrarSesion() {
-            localStorage.clear();
-            window.location.href = '/index.html';
-        }
+            /* ===== Helper de toasts (si no lo tienes global) ===== */
+            function toast(mensaje, tipo = 'ok', duracion = 3500) {
+                const cont = document.getElementById('toasts');
+                if (!cont)
+                    return;
+                const t = document.createElement('div');
+                t.className = `toast ${tipo}`;
+                t.textContent = mensaje;
+                cont.appendChild(t);
+                setTimeout(() => {
+                    t.classList.add('toast-out');
+                    setTimeout(() => t.remove(), 200);
+                }, duracion);
+            }
 
-        cargarPrestamos();
-    </script>
-</body>
+            function cerrarSesion() {
+                localStorage.clear();
+                window.location.href = '/index.html';
+            }
+
+            cargarPrestamos();
+        </script>
+    </body>
 </html>

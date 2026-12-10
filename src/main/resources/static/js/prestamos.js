@@ -1,3 +1,16 @@
+// En la parte superior del <script> de cada página
+(function aplicarRol() {
+    const token = localStorage.getItem('jwt_token');
+    if (!token)
+        return;
+    try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        document.body.dataset.role = (payload.rol || 'EMPLEADO').toLowerCase();
+    } catch {
+    }
+})();
+
+
 const API_PRESTAMOS = "/api/prestamos";
 const API_TIPOS = "/api/tipos-prestamo";
 const API_EMPLEADOS = "/api/empleados";
@@ -7,7 +20,7 @@ if (!token) {
     window.location.href = "/index.html";
 }
 
-const formatoCOP = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP" });
+const formatoCOP = new Intl.NumberFormat("es-CO", {style: "currency", currency: "COP"});
 let tiposCache = [];
 
 function cerrarSesion() {
@@ -19,7 +32,7 @@ function mostrarAlerta(mensaje, esError = false) {
     const box = document.getElementById("alerta");
     box.textContent = mensaje;
     box.className = `alerta ${esError ? "err" : "ok"}`;
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({top: 0, behavior: "smooth"});
 }
 
 async function consumirApi(url, opciones = {}) {
@@ -48,27 +61,29 @@ async function consumirApi(url, opciones = {}) {
 
 async function cargarEmpleados() {
     const lista = await consumirApi(`${API_EMPLEADOS}?incluirInactivos=false`);
-    if (!lista) return;
+    if (!lista)
+        return;
 
     const select = document.getElementById("prEmpleado");
     select.innerHTML = `<option value="">-- Seleccione un empleado activo --</option>` +
-        lista.map(e => `<option value="${e.idEmpleado}">${e.nombres} ${e.apellidos} (${e.documento}) - Salario: ${formatoCOP.format(e.salario)}</option>`).join("");
+            lista.map(e => `<option value="${e.idEmpleado}">${e.nombres} ${e.apellidos} (${e.documento}) - Salario: ${formatoCOP.format(e.salario)}</option>`).join("");
 }
 
 async function cargarTiposPrestamo() {
     const tipos = await consumirApi(API_TIPOS);
-    if (!tipos) return;
+    if (!tipos)
+        return;
 
     tiposCache = tipos;
 
     const selectSolicitud = document.getElementById("prTipo");
     selectSolicitud.innerHTML = `<option value="">-- Seleccione tipo de préstamo --</option>` +
-        tipos.map(t => `<option value="${t.idTipo}">${t.nombre} (Máx: ${formatoCOP.format(t.montoMax)} | ${t.plazoMax} meses | ${t.tasa}% mes)</option>`).join("");
+            tipos.map(t => `<option value="${t.idTipo}">${t.nombre} (Máx: ${formatoCOP.format(t.montoMax)} | ${t.plazoMax} meses | ${t.tasa}% mes)</option>`).join("");
 
     const selectParam = document.getElementById("tpSelect");
     const valorPrevio = selectParam.value;
     selectParam.innerHTML = `<option value="">-- Seleccione línea a editar --</option>` +
-        tipos.map(t => `<option value="${t.idTipo}">${t.nombre}</option>`).join("");
+            tipos.map(t => `<option value="${t.idTipo}">${t.nombre}</option>`).join("");
 
     if (valorPrevio) {
         selectParam.value = valorPrevio;
@@ -106,10 +121,11 @@ function renderizarPlanPagos(titulo, cuotas) {
 async function verPlanGuardado(idPrestamo) {
     try {
         const cuotas = await consumirApi(`${API_PRESTAMOS}/${idPrestamo}/plan-pagos`);
-        if (!cuotas) return;
+        if (!cuotas)
+            return;
         document.getElementById("panelResumenSimulacion").classList.add("oculto");
         renderizarPlanPagos(`Plan de Pagos Guardado — Préstamo #${idPrestamo}`, cuotas);
-        document.getElementById("panelPlanPagos").scrollIntoView({ behavior: "smooth" });
+        document.getElementById("panelPlanPagos").scrollIntoView({behavior: "smooth"});
     } catch (err) {
         mostrarAlerta(err.message, true);
     }
@@ -118,7 +134,8 @@ async function verPlanGuardado(idPrestamo) {
 async function cargarPrestamos() {
     try {
         const lista = await consumirApi(API_PRESTAMOS);
-        if (!lista) return;
+        if (!lista)
+            return;
 
         const tbody = document.getElementById("tablaPrestamos");
         tbody.innerHTML = lista.map(p => `
@@ -175,7 +192,8 @@ document.getElementById("formTipoPrestamo").addEventListener("submit", async (e)
             method: "PUT",
             body: JSON.stringify(payload)
         });
-        if (!act) return;
+        if (!act)
+            return;
         mostrarAlerta(`Parámetros de "${act.nombre}" actualizados correctamente.`);
         await cargarTiposPrestamo();
     } catch (err) {
@@ -190,7 +208,8 @@ document.getElementById("btnSimular").addEventListener("click", async () => {
             method: "POST",
             body: JSON.stringify(payload)
         });
-        if (!sim) return;
+        if (!sim)
+            return;
 
         const compromisoPrevio = Number(sim.aporteMensual) + Number(sim.cuotasVigentesActuales);
         document.getElementById("simCuota").textContent = formatoCOP.format(sim.cuotaMensual);
@@ -200,9 +219,9 @@ document.getElementById("btnSimular").addEventListener("click", async () => {
         document.getElementById("panelResumenSimulacion").classList.remove("oculto");
 
         renderizarPlanPagos(
-            `Simulación de Amortización — ${sim.tipoPrestamo.nombre} (${sim.plazoMeses} cuotas)`,
-            sim.planPagos
-        );
+                `Simulación de Amortización — ${sim.tipoPrestamo.nombre} (${sim.plazoMeses} cuotas)`,
+                sim.planPagos
+                );
         mostrarAlerta("Simulación aprobada: cumple con los límites y la capacidad de endeudamiento (RN-04 / RN-05).");
     } catch (err) {
         document.getElementById("panelResumenSimulacion").classList.add("oculto");
@@ -219,7 +238,8 @@ document.getElementById("formPrestamo").addEventListener("submit", async (e) => 
             method: "POST",
             body: JSON.stringify(payload)
         });
-        if (!creado) return;
+        if (!creado)
+            return;
 
         mostrarAlerta(`Préstamo #${creado.idPrestamo} solicitado en estado "${creado.estado}". Ya puede pasar al módulo de Firmas OTP.`);
         e.target.reset();
@@ -263,7 +283,8 @@ function renderizarPlanPagos(titulo, cuotas) {
 async function cargarPrestamos() {
     try {
         const lista = await consumirApi(API_PRESTAMOS);
-        if (!lista) return;
+        if (!lista)
+            return;
 
         const tbody = document.getElementById("tablaPrestamos");
         if (lista.length === 0) {
@@ -308,7 +329,8 @@ document.getElementById("btnSimular").addEventListener("click", async () => {
             method: "POST",
             body: JSON.stringify(payload)
         });
-        if (!sim) return;
+        if (!sim)
+            return;
 
         const compromisoPrevio = Number(sim.aporteMensual) + Number(sim.cuotasVigentesActuales);
         document.getElementById("simCuota").textContent = formatoCOP.format(sim.cuotaMensual);
@@ -325,9 +347,9 @@ document.getElementById("btnSimular").addEventListener("click", async () => {
 
         document.getElementById("panelResumenSimulacion").classList.remove("oculto");
         renderizarPlanPagos(
-            `Simulación de amortización — ${sim.tipoPrestamo.nombre} (${sim.plazoMeses} cuotas)`,
-            sim.planPagos
-        );
+                `Simulación de amortización — ${sim.tipoPrestamo.nombre} (${sim.plazoMeses} cuotas)`,
+                sim.planPagos
+                );
         mostrarAlerta("Simulación válida: cumple con los límites y la capacidad de endeudamiento (RN-04 / RN-05).");
     } catch (err) {
         document.getElementById("panelResumenSimulacion").classList.add("oculto");

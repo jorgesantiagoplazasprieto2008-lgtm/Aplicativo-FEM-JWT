@@ -48,7 +48,11 @@
             <version>0.12.6</version>
             <scope>runtime</scope>
         </dependency>
-
+        <!-- Spring Security: autorización por roles -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
         <!-- MySQL Connector -->
         <dependency>
             <groupId>com.mysql</groupId>

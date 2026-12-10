@@ -87,7 +87,7 @@ public class EmpleadoService {
         }
         empleadoDAO.cambiarEstado(idEmpleado, false);
     }
-
+                
     //Listar los cargos disoponibles para su asignacion
     public List<Cargo> listarCargos() {
         return cargoDAO.listarTodos();

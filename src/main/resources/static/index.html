@@ -84,6 +84,7 @@
 
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+
             const errorDiv = document.getElementById('mensajeError');
             const btn = document.getElementById('btnLogin');
             errorDiv.textContent = '';
@@ -105,17 +106,33 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ documento, celular })
                 });
-                const data = await res.json();
+
+                const data = await res.json().catch(() => ({}));
 
                 if (!res.ok) {
                     errorDiv.textContent = data.error || 'Error al iniciar sesión.';
                     return;
                 }
 
+                // Guardar token y datos básicos
                 localStorage.setItem('jwt_token', data.token);
-                localStorage.setItem('usuario_nombre', data.nombre);
-                localStorage.setItem('usuario_cargo', data.cargo);
+                localStorage.setItem('usuario_nombre', data.nombre || '');
+                localStorage.setItem('usuario_cargo', data.cargo || '');
+
+                // Derivar rol desde el payload del JWT (para control visual y de rutas)
+                let rol = 'EMPLEADO';
+                try {
+                    const payload = JSON.parse(atob(data.token.split('.')[1]));
+                    rol = (payload.rol || 'EMPLEADO').toUpperCase();
+                    document.body.dataset.role = rol.toLowerCase();
+                    localStorage.setItem('usuario_rol', rol);
+                } catch (errPayload) {
+                    console.warn('No se pudo decodificar el payload del JWT:', errPayload);
+                }
+
+                // Redirigir (puedes personalizar por rol si lo deseas)
                 window.location.href = '/empleados.html';
+
             } catch (err) {
                 errorDiv.textContent = 'No se pudo conectar con el servidor.';
             } finally {

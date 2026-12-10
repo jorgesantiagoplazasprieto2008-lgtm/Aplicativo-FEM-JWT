@@ -1,314 +1,339 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FEM · Descuentos por Nómina y Reportes</title>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>FEM · Descuentos por Nómina y Reportes</title>
 
-    <link rel="stylesheet" href="/css/styles.css">
+        <link rel="stylesheet" href="/css/styles.css">
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        fem: { 900:'#14532d', 700:'#166534', 500:'#15803d', 300:'#86efac', 50:'#f0fdf4' }
-                    },
-                    fontFamily: { sans: ['Segoe UI','system-ui','sans-serif'] }
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            fem: {900: '#14532d', 700: '#166534', 500: '#15803d', 300: '#86efac', 50: '#f0fdf4'}
+                        },
+                        fontFamily: {sans: ['Segoe UI', 'system-ui', 'sans-serif']}
+                    }
                 }
-            }
-        };
-    </script>
-</head>
-<body class="bg-slate-100 text-slate-800 antialiased" data-role="admin">
+            };
+        </script>
+    </head>
+    <body class="bg-slate-100 text-slate-800 antialiased" data-role="admin">
 
-    <!-- ===================== TOPBAR ===================== -->
-    <header class="bg-fem-900 text-white shadow-md">
-        <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between gap-4 flex-wrap">
-            <a href="/index.html" class="flex items-center gap-3 no-underline text-white">
-                <span class="w-9 h-9 rounded-lg bg-fem-300 text-fem-900 font-extrabold grid place-items-center">F</span>
-                <span class="text-lg font-bold tracking-tight">Fondo de Empleados FEM</span>
-            </a>
-
-            <nav class="flex items-center gap-1 text-sm font-medium" aria-label="Navegación principal">
-                <a href="/empleados.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Empleados</a>
-                <a href="/afiliaciones.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Afiliación y Ahorro</a>
-                <a href="/prestamos.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Préstamos</a>
-                <a href="/firmas.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Firmas OTP</a>
-                <a href="/nomina.html" class="px-3 py-2 rounded-md bg-white/15 text-white no-underline" aria-current="page">Nómina</a>
-            </nav>
-
-            <div class="flex items-center gap-3">
-                <div id="userBadge" class="hidden md:flex items-center gap-2 bg-white/10 rounded-full pl-1 pr-3 py-1">
-                    <span class="user-avatar w-7 h-7 rounded-full bg-fem-300 text-fem-900 grid place-items-center text-xs font-bold">?</span>
-                    <span class="text-sm leading-tight">
-                        <span id="userName" class="user-name font-semibold block">Invitado</span>
-                        <span id="userRole" class="user-role text-fem-300 text-xs block">—</span>
-                    </span>
-                </div>
-                <a href="#" onclick="cerrarSesion()"
-                   class="btn-logout text-sm px-3 py-2 rounded-md border border-fem-300/40 text-fem-300 hover:bg-red-600 hover:text-white hover:border-red-600 transition no-underline">
-                    Cerrar sesión
+        <!-- ===================== TOPBAR ===================== -->
+        <header class="bg-fem-900 text-white shadow-md">
+            <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between gap-4 flex-wrap">
+                <a href="/index.html" class="flex items-center gap-3 no-underline text-white">
+                    <span class="w-9 h-9 rounded-lg bg-fem-300 text-fem-900 font-extrabold grid place-items-center">F</span>
+                    <span class="text-lg font-bold tracking-tight">Fondo de Empleados FEM</span>
                 </a>
-            </div>
-        </div>
-    </header>
 
-    <!-- ===================== HEADER DE PÁGINA ===================== -->
-    <section class="page-header border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-6 py-6">
-            <h1 class="page-title text-2xl font-bold text-fem-900">Descuentos por nómina y reportes</h1>
-            <p class="page-subtitle text-slate-500 mt-1">Genera los descuentos del período (aporte + cuotas) y consulta los reportes del fondo.</p>
+                <nav class="flex items-center gap-1 text-sm font-medium" aria-label="Navegación principal">
+                    <a href="/empleados.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Empleados</a>
+                    <a href="/afiliaciones.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Afiliación y Ahorro</a>
+                    <a href="/prestamos.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Préstamos</a>
+                    <a href="/firmas.html" class="px-3 py-2 rounded-md text-fem-300 hover:bg-white/10 hover:text-white transition no-underline">Firmas OTP</a>
+                    <a href="/nomina.html" class="px-3 py-2 rounded-md bg-white/15 text-white no-underline" aria-current="page">Nómina</a>
+                </nav>
 
-            <ol class="stepper mt-4">
-                <li class="active"><span class="step-num">1</span><span class="font-medium text-fem-900">Elegir período</span></li>
-                <li class="step-line"></li>
-                <li><span class="step-num">2</span><span>Generar descuentos</span></li>
-                <li class="step-line"></li>
-                <li><span class="step-num">3</span><span>Consultar reporte</span></li>
-            </ol>
-        </div>
-    </section>
-
-    <main class="max-w-7xl mx-auto px-6 py-6 space-y-6">
-
-        <!-- ============ GENERAR / CONSULTAR ============ -->
-        <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between flex-wrap gap-3">
-                <div>
-                    <h2 class="text-lg font-semibold text-fem-900">1. Generar y consultar descuentos por período</h2>
-                    <p class="text-sm text-slate-500">Aporte al fondo + cuota de préstamos aprobados (RN-09).</p>
+                <div class="flex items-center gap-3">
+                    <div id="userBadge" class="hidden md:flex items-center gap-2 bg-white/10 rounded-full pl-1 pr-3 py-1">
+                        <span class="user-avatar w-7 h-7 rounded-full bg-fem-300 text-fem-900 grid place-items-center text-xs font-bold">?</span>
+                        <span class="text-sm leading-tight">
+                            <span id="userName" class="user-name font-semibold block">Invitado</span>
+                            <span id="userRole" class="user-role text-fem-300 text-xs block">—</span>
+                        </span>
+                    </div>
+                    <a href="#" onclick="cerrarSesion()"
+                       class="btn-logout text-sm px-3 py-2 rounded-md border border-fem-300/40 text-fem-300 hover:bg-red-600 hover:text-white hover:border-red-600 transition no-underline">
+                        Cerrar sesión
+                    </a>
                 </div>
-                <span class="text-xs font-semibold px-2 py-1 rounded-full bg-fem-50 text-fem-700 border border-fem-300">RF-21 · RF-22</span>
             </div>
+        </header>
 
-            <div class="px-6 py-5">
-                <div class="flex flex-wrap items-end gap-3">
+        <!-- ===================== HEADER DE PÁGINA ===================== -->
+        <section class="page-header border-b border-slate-200">
+            <div class="max-w-7xl mx-auto px-6 py-6">
+                <h1 class="page-title text-2xl font-bold text-fem-900">Descuentos por nómina y reportes</h1>
+                <p class="page-subtitle text-slate-500 mt-1">Genera los descuentos del período (aporte + cuotas) y consulta los reportes del fondo.</p>
+
+                <ol class="stepper mt-4">
+                    <li class="active"><span class="step-num">1</span><span class="font-medium text-fem-900">Elegir período</span></li>
+                    <li class="step-line"></li>
+                    <li><span class="step-num">2</span><span>Generar descuentos</span></li>
+                    <li class="step-line"></li>
+                    <li><span class="step-num">3</span><span>Consultar reporte</span></li>
+                </ol>
+            </div>
+        </section>
+
+        <main class="max-w-7xl mx-auto px-6 py-6 space-y-6">
+
+            <!-- ============ GENERAR / CONSULTAR ============ -->
+            <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between flex-wrap gap-3">
                     <div>
-                        <label for="periodo" class="block text-sm font-semibold text-slate-700 mb-1">Período (YYYY-MM)</label>
-                        <input type="text" id="periodo" placeholder="2026-12"
-                               pattern="\d{4}-\d{2}" maxlength="7" inputmode="numeric"
-                               class="px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition fem-mono w-36">
+                        <h2 class="text-lg font-semibold text-fem-900">1. Generar y consultar descuentos por período</h2>
+                        <p class="text-sm text-slate-500">Aporte al fondo + cuota de préstamos aprobados (RN-09).</p>
+                    </div>
+                    <span class="text-xs font-semibold px-2 py-1 rounded-full bg-fem-50 text-fem-700 border border-fem-300">RF-21 · RF-22</span>
+                </div>
+
+                <div class="px-6 py-5">
+                    <div class="flex flex-wrap items-end gap-3">
+                        <div>
+                            <label for="periodo" class="block text-sm font-semibold text-slate-700 mb-1">Período (YYYY-MM)</label>
+                            <input type="text" id="periodo" placeholder="2026-12"
+                                   pattern="\d{4}-\d{2}" maxlength="7" inputmode="numeric"
+                                   class="px-3 py-2 rounded-lg border border-slate-300 focus:border-fem-500 focus:ring-2 focus:ring-fem-300 outline-none transition fem-mono w-36">
+                        </div>
+                        <button type="button"
+                                class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm transition"
+                                onclick="generarNomina()">
+                            Generar descuentos
+                        </button>
+                        <button type="button"
+                                class="px-4 py-2 rounded-lg bg-fem-700 hover:bg-fem-500 text-white font-semibold shadow-sm transition"
+                                onclick="consultarReporte()">
+                            Consultar período
+                        </button>
+                        <div id="mensaje" class="msg text-sm font-semibold ml-auto" role="status" aria-live="polite"></div>
+                    </div>
+
+                    <!-- KPI total recaudado -->
+                    <div id="totalRecaudado" class="total-box mt-5 rounded-xl bg-fem-50 border border-fem-300 px-4 py-3 text-fem-900 font-bold text-lg">
+                        Total recaudado en el período: $ 0
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-slate-50 text-slate-600">
+                            <tr>
+                                <th class="text-left px-4 py-3 font-semibold">ID</th>
+                                <th class="text-left px-4 py-3 font-semibold">Empleado</th>
+                                <th class="text-left px-4 py-3 font-semibold">Concepto</th>
+                                <th class="text-left px-4 py-3 font-semibold">Préstamo #</th>
+                                <th class="text-right px-4 py-3 font-semibold">Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaDescuentos" class="divide-y divide-slate-100">
+                            <tr><td colspan="5" class="px-4 py-10 text-center text-slate-400">Consulta o genera un período para ver los descuentos.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ============ REPORTE DE PRÉSTAMOS ============ -->
+            <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between flex-wrap gap-3">
+                    <div>
+                        <h2 class="text-lg font-semibold text-fem-900">2. Reporte de préstamos por tipo y estado</h2>
+                        <p class="text-sm text-slate-500">Cantidad y monto total agrupado por tipo y estado (RF-23).</p>
                     </div>
                     <button type="button"
-                            class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm transition"
-                            onclick="generarNomina()">
-                        Generar descuentos
+                            class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition"
+                            onclick="cargarReportePrestamos()">
+                        Actualizar reporte
                     </button>
-                    <button type="button"
-                            class="px-4 py-2 rounded-lg bg-fem-700 hover:bg-fem-500 text-white font-semibold shadow-sm transition"
-                            onclick="consultarReporte()">
-                        Consultar período
-                    </button>
-                    <div id="mensaje" class="msg text-sm font-semibold ml-auto" role="status" aria-live="polite"></div>
                 </div>
 
-                <!-- KPI total recaudado -->
-                <div id="totalRecaudado" class="total-box mt-5 rounded-xl bg-fem-50 border border-fem-300 px-4 py-3 text-fem-900 font-bold text-lg">
-                    Total recaudado en el período: $ 0
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-slate-50 text-slate-600">
+                            <tr>
+                                <th class="text-left px-4 py-3 font-semibold">Tipo de préstamo</th>
+                                <th class="text-left px-4 py-3 font-semibold">Estado</th>
+                                <th class="text-right px-4 py-3 font-semibold">Cantidad</th>
+                                <th class="text-right px-4 py-3 font-semibold">Total monto</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaPrestamos" class="divide-y divide-slate-100">
+                            <tr><td colspan="4" class="px-4 py-10 text-center text-slate-400">Cargando reporte…</td></tr>
+                        </tbody>
+                    </table>
                 </div>
-            </div>
+            </section>
+        </main>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm">
-                    <thead class="bg-slate-50 text-slate-600">
-                        <tr>
-                            <th class="text-left px-4 py-3 font-semibold">ID</th>
-                            <th class="text-left px-4 py-3 font-semibold">Empleado</th>
-                            <th class="text-left px-4 py-3 font-semibold">Concepto</th>
-                            <th class="text-left px-4 py-3 font-semibold">Préstamo #</th>
-                            <th class="text-right px-4 py-3 font-semibold">Valor</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tablaDescuentos" class="divide-y divide-slate-100">
-                        <tr><td colspan="5" class="px-4 py-10 text-center text-slate-400">Consulta o genera un período para ver los descuentos.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
+        <!-- ===================== TOASTS ===================== -->
+        <div id="toasts" class="fixed bottom-5 right-5 space-y-2 z-50" aria-live="polite" aria-atomic="true"></div>
 
-        <!-- ============ REPORTE DE PRÉSTAMOS ============ -->
-        <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between flex-wrap gap-3">
-                <div>
-                    <h2 class="text-lg font-semibold text-fem-900">2. Reporte de préstamos por tipo y estado</h2>
-                    <p class="text-sm text-slate-500">Cantidad y monto total agrupado por tipo y estado (RF-23).</p>
-                </div>
-                <button type="button"
-                        class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition"
-                        onclick="cargarReportePrestamos()">
-                    Actualizar reporte
-                </button>
-            </div>
+        <!-- ===================== SCRIPT ===================== -->
+        <script>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm">
-                    <thead class="bg-slate-50 text-slate-600">
-                        <tr>
-                            <th class="text-left px-4 py-3 font-semibold">Tipo de préstamo</th>
-                            <th class="text-left px-4 py-3 font-semibold">Estado</th>
-                            <th class="text-right px-4 py-3 font-semibold">Cantidad</th>
-                            <th class="text-right px-4 py-3 font-semibold">Total monto</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tablaPrestamos" class="divide-y divide-slate-100">
-                        <tr><td colspan="4" class="px-4 py-10 text-center text-slate-400">Cargando reporte…</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-    </main>
-
-    <!-- ===================== TOASTS ===================== -->
-    <div id="toasts" class="fixed bottom-5 right-5 space-y-2 z-50" aria-live="polite" aria-atomic="true"></div>
-
-    <!-- ===================== SCRIPT ===================== -->
-    <script>
-        const token = localStorage.getItem('jwt_token');
-        if (!token) window.location.href = '/index.html';
-
-        function headersAuth() {
-            return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
-        }
-
-        async function apiFetch(url, options = {}) {
-            const res = await fetch(url, { ...options, headers: headersAuth() });
-            if (res.status === 401) { cerrarSesion(); return null; }
-            return res;
-        }
-
-        /* ===== Default dinámico: mes actual en formato YYYY-MM ===== */
-        (function inicializarPeriodo() {
-            const inp = document.getElementById('periodo');
-            if (!inp.value) {
-                const hoy = new Date();
-                const y = hoy.getFullYear();
-                const m = String(hoy.getMonth() + 1).padStart(2, '0');
-                inp.value = `${y}-${m}`;
-            }
-        })();
-
-        /* ===== Validación de formato YYYY-MM ===== */
-        function validarPeriodo() {
-            const periodo = document.getElementById('periodo').value.trim();
-            if (!/^\d{4}-\d{2}$/.test(periodo)) {
-                mostrarMensaje('El período debe tener el formato YYYY-MM (ej. 2026-12).', true);
-                toast('Formato de período inválido', 'err');
-                return null;
-            }
-            return periodo;
-        }
-
-        async function generarNomina() {
-            const periodo = validarPeriodo();
-            if (!periodo) return;
-
-            if (!confirm(`¿Generar los descuentos del período ${periodo}? Esta acción registra los descuentos del mes y no se eliminan (RN-10).`)) return;
-
-            try {
-                const res = await apiFetch(`/api/nomina/generar?periodo=${encodeURIComponent(periodo)}`, { method: 'POST' });
-                if (!res) return;
-                const data = await res.json();
-                mostrarMensaje(data.mensaje || data.error, !res.ok);
-                toast(res.ok ? 'Descuentos generados' : (data.error || 'Error al generar'), res.ok ? 'ok' : 'err');
-                if (res.ok) consultarReporte();
-            } catch (err) {
-                mostrarMensaje('Error de conexión al generar descuentos.', true);
-            }
-        }
-
-        async function consultarReporte() {
-            const periodo = validarPeriodo();
-            if (!periodo) return;
-
-            try {
-                const res = await apiFetch(`/api/nomina/reporte?periodo=${encodeURIComponent(periodo)}`);
-                if (!res) return;
-                const data = await res.json();
-
-                if (!res.ok) {
-                    mostrarMensaje(data.error || 'Error al consultar.', true);
+            // En la parte superior del <script> de cada página
+            (function aplicarRol() {
+                const token = localStorage.getItem('jwt_token');
+                if (!token)
                     return;
+                try {
+                    const payload = JSON.parse(atob(token.split('.')[1]));
+                    document.body.dataset.role = (payload.rol || 'EMPLEADO').toLowerCase();
+                } catch {
                 }
+            })();
+            const token = localStorage.getItem('jwt_token');
+            if (!token)
+                window.location.href = '/index.html';
 
-                const tbody = document.getElementById('tablaDescuentos');
-                if (!data.descuentos || data.descuentos.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-10 text-center text-slate-400">No hay descuentos registrados para el período ${data.periodo || periodo}.</td></tr>`;
-                } else {
-                    tbody.innerHTML = data.descuentos.map(d => `
+            function headersAuth() {
+                return {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token};
+            }
+
+            async function apiFetch(url, options = {}) {
+                const res = await fetch(url, {...options, headers: headersAuth()});
+                if (res.status === 401) {
+                    cerrarSesion();
+                    return null;
+                }
+                return res;
+            }
+
+            /* ===== Default dinámico: mes actual en formato YYYY-MM ===== */
+            (function inicializarPeriodo() {
+                const inp = document.getElementById('periodo');
+                if (!inp.value) {
+                    const hoy = new Date();
+                    const y = hoy.getFullYear();
+                    const m = String(hoy.getMonth() + 1).padStart(2, '0');
+                    inp.value = `${y}-${m}`;
+                }
+            })();
+
+            /* ===== Validación de formato YYYY-MM ===== */
+            function validarPeriodo() {
+                const periodo = document.getElementById('periodo').value.trim();
+                if (!/^\d{4}-\d{2}$/.test(periodo)) {
+                    mostrarMensaje('El período debe tener el formato YYYY-MM (ej. 2026-12).', true);
+                    toast('Formato de período inválido', 'err');
+                    return null;
+                }
+                return periodo;
+            }
+
+            async function generarNomina() {
+                const periodo = validarPeriodo();
+                if (!periodo)
+                    return;
+
+                if (!confirm(`¿Generar los descuentos del período ${periodo}? Esta acción registra los descuentos del mes y no se eliminan (RN-10).`))
+                    return;
+
+                try {
+                    const res = await apiFetch(`/api/nomina/generar?periodo=${encodeURIComponent(periodo)}`, {method: 'POST'});
+                    if (!res)
+                        return;
+                    const data = await res.json();
+                    mostrarMensaje(data.mensaje || data.error, !res.ok);
+                    toast(res.ok ? 'Descuentos generados' : (data.error || 'Error al generar'), res.ok ? 'ok' : 'err');
+                    if (res.ok)
+                        consultarReporte();
+                } catch (err) {
+                    mostrarMensaje('Error de conexión al generar descuentos.', true);
+                }
+            }
+
+            async function consultarReporte() {
+                const periodo = validarPeriodo();
+                if (!periodo)
+                    return;
+
+                try {
+                    const res = await apiFetch(`/api/nomina/reporte?periodo=${encodeURIComponent(periodo)}`);
+                    if (!res)
+                        return;
+                    const data = await res.json();
+
+                    if (!res.ok) {
+                        mostrarMensaje(data.error || 'Error al consultar.', true);
+                        return;
+                    }
+
+                    const tbody = document.getElementById('tablaDescuentos');
+                    if (!data.descuentos || data.descuentos.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-10 text-center text-slate-400">No hay descuentos registrados para el período ${data.periodo || periodo}.</td></tr>`;
+                    } else {
+                        tbody.innerHTML = data.descuentos.map(d => `
+                            <tr class="hover:bg-fem-50">
+                                <td class="px-4 py-2">${d.idDescuento}</td>
+                                <td class="px-4 py-2">${d.nombreEmpleado || ''}</td>
+                                <td class="px-4 py-2">${d.concepto}</td>
+                                <td class="px-4 py-2">${d.idPrestamo ? '#' + d.idPrestamo : '—'}</td>
+                                <td class="px-4 py-2 text-right font-medium">${new Intl.NumberFormat('es-CO', {style: 'currency', currency: 'COP'}).format(d.valor)}</td>
+                            </tr>
+                        `).join('');
+                    }
+
+                    document.getElementById('totalRecaudado').textContent =
+                            `Total recaudado en ${data.periodo || periodo}: ${new Intl.NumberFormat('es-CO', {style: 'currency', currency: 'COP'}).format(data.totalRecaudado || 0)}`;
+
+                    mostrarMensaje('', false);
+                } catch (err) {
+                    mostrarMensaje('Error de conexión al consultar el período.', true);
+                }
+            }
+
+            async function cargarReportePrestamos() {
+                try {
+                    const res = await apiFetch('/api/nomina/reporte-prestamos');
+                    if (!res)
+                        return;
+                    const lista = await res.json();
+
+                    const tbody = document.getElementById('tablaPrestamos');
+                    if (!lista || lista.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-10 text-center text-slate-400">Sin datos de préstamos para reportar.</td></tr>`;
+                        return;
+                    }
+
+                    const fmt = new Intl.NumberFormat('es-CO', {style: 'currency', currency: 'COP'});
+                    tbody.innerHTML = lista.map(r => `
                         <tr class="hover:bg-fem-50">
-                            <td class="px-4 py-2">${d.idDescuento}</td>
-                            <td class="px-4 py-2">${d.nombreEmpleado || ''}</td>
-                            <td class="px-4 py-2">${d.concepto}</td>
-                            <td class="px-4 py-2">${d.idPrestamo ? '#' + d.idPrestamo : '—'}</td>
-                            <td class="px-4 py-2 text-right font-medium">${new Intl.NumberFormat('es-CO', {style:'currency', currency:'COP'}).format(d.valor)}</td>
+                            <td class="px-4 py-2">${r.tipo}</td>
+                            <td class="px-4 py-2"><span class="badge badge-${r.estado}">${String(r.estado).toUpperCase()}</span></td>
+                            <td class="px-4 py-2 text-right">${r.cantidad}</td>
+                            <td class="px-4 py-2 text-right font-medium">${fmt.format(r.totalMonto)}</td>
                         </tr>
                     `).join('');
+                } catch (err) {
+                    mostrarMensaje('Error de conexión al cargar el reporte de préstamos.', true);
                 }
-
-                document.getElementById('totalRecaudado').textContent =
-                    `Total recaudado en ${data.periodo || periodo}: ${new Intl.NumberFormat('es-CO', {style:'currency', currency:'COP'}).format(data.totalRecaudado || 0)}`;
-
-                mostrarMensaje('', false);
-            } catch (err) {
-                mostrarMensaje('Error de conexión al consultar el período.', true);
             }
-        }
 
-        async function cargarReportePrestamos() {
-            try {
-                const res = await apiFetch('/api/nomina/reporte-prestamos');
-                if (!res) return;
-                const lista = await res.json();
-
-                const tbody = document.getElementById('tablaPrestamos');
-                if (!lista || lista.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-10 text-center text-slate-400">Sin datos de préstamos para reportar.</td></tr>`;
+            function mostrarMensaje(texto, esError) {
+                const div = document.getElementById('mensaje');
+                if (!div)
                     return;
-                }
-
-                const fmt = new Intl.NumberFormat('es-CO', {style:'currency', currency:'COP'});
-                tbody.innerHTML = lista.map(r => `
-                    <tr class="hover:bg-fem-50">
-                        <td class="px-4 py-2">${r.tipo}</td>
-                        <td class="px-4 py-2"><span class="badge badge-${r.estado}">${String(r.estado).toUpperCase()}</span></td>
-                        <td class="px-4 py-2 text-right">${r.cantidad}</td>
-                        <td class="px-4 py-2 text-right font-medium">${fmt.format(r.totalMonto)}</td>
-                    </tr>
-                `).join('');
-            } catch (err) {
-                mostrarMensaje('Error de conexión al cargar el reporte de préstamos.', true);
+                div.style.color = esError ? '#dc2626' : '#16a34a';
+                div.textContent = texto;
             }
-        }
 
-        function mostrarMensaje(texto, esError) {
-            const div = document.getElementById('mensaje');
-            if (!div) return;
-            div.style.color = esError ? '#dc2626' : '#16a34a';
-            div.textContent = texto;
-        }
+            /* ===== Helper de toasts (si no lo tienes global) ===== */
+            function toast(mensaje, tipo = 'ok', duracion = 3500) {
+                const cont = document.getElementById('toasts');
+                if (!cont)
+                    return;
+                const t = document.createElement('div');
+                t.className = `toast ${tipo}`;
+                t.textContent = mensaje;
+                cont.appendChild(t);
+                setTimeout(() => {
+                    t.classList.add('toast-out');
+                    setTimeout(() => t.remove(), 200);
+                }, duracion);
+            }
 
-        /* ===== Helper de toasts (si no lo tienes global) ===== */
-        function toast(mensaje, tipo = 'ok', duracion = 3500) {
-            const cont = document.getElementById('toasts');
-            if (!cont) return;
-            const t = document.createElement('div');
-            t.className = `toast ${tipo}`;
-            t.textContent = mensaje;
-            cont.appendChild(t);
-            setTimeout(() => {
-                t.classList.add('toast-out');
-                setTimeout(() => t.remove(), 200);
-            }, duracion);
-        }
+            function cerrarSesion() {
+                localStorage.clear();
+                window.location.href = '/index.html';
+            }
 
-        function cerrarSesion() {
-            localStorage.clear();
-            window.location.href = '/index.html';
-        }
-
-        cargarReportePrestamos();
-    </script>
-</body>
+            cargarReportePrestamos();
+        </script>
+    </body>
 </html>

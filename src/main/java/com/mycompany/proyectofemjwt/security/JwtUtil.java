@@ -10,9 +10,6 @@ import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-/**
- * Utilidad para generar y validar tokens JWT.
- */
 @Component
 public class JwtUtil {
 
@@ -26,17 +23,17 @@ public class JwtUtil {
         return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
-    /**
-     * Genera un token JWT con el documento como sujeto y claims adicionales.
-     */
     public String generarToken(String documento, String nombreCompleto, String cargo) {
         Date ahora = new Date();
         Date expiracion = new Date(ahora.getTime() + (expirationMinutos * 60 * 1000));
+
+        String rol = mapearRol(cargo);
 
         return Jwts.builder()
                 .subject(documento)
                 .claim("nombre", nombreCompleto)
                 .claim("cargo", cargo)
+                .claim("rol", rol)
                 .issuedAt(ahora)
                 .expiration(expiracion)
                 .signWith(getSigningKey())
@@ -44,8 +41,23 @@ public class JwtUtil {
     }
 
     /**
-     * Valida la firma y vigencia del token.
+     * Mapea el nombre del cargo a un rol de Spring Security (sin prefijo
+     * ROLE_).
      */
+    private String mapearRol(String cargo) {
+        if (cargo == null) {
+            return "EMPLEADO";
+        }
+        String c = cargo.toLowerCase();
+        if (c.contains("gerente")) {
+            return "GERENTE";
+        }
+        if (c.contains("admin") || c.contains("administrador")) {
+            return "ADMIN";
+        }
+        return "EMPLEADO";
+    }
+
     public boolean validarToken(String token) {
         try {
             obtenerClaims(token);
@@ -55,11 +67,16 @@ public class JwtUtil {
         }
     }
 
-    /**
-     * Extrae el documento (subject) del token.
-     */
     public String obtenerDocumento(String token) {
         return obtenerClaims(token).getSubject();
+    }
+
+    public String obtenerRol(String token) {
+        return obtenerClaims(token).get("rol", String.class);
+    }
+
+    public String obtenerNombre(String token) {
+        return obtenerClaims(token).get("nombre", String.class);
     }
 
     private Claims obtenerClaims(String token) {

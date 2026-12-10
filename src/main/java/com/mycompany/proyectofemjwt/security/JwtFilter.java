@@ -47,6 +47,7 @@ public class JwtFilter extends OncePerRequestFilter {
 
         // Guardar el documento del usuario autenticado en la petición por si un controlador lo necesita
         request.setAttribute("usuarioDocumento", jwtUtil.obtenerDocumento(token));
+        request.setAttribute("usuarioRol", jwtUtil.obtenerRol(token)); 
         filterChain.doFilter(request, response);
     }
 

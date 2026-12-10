@@ -41,6 +41,56 @@ async function consumirApi(url, opciones = {}) {
     return data;
 }
 
+let empleadosCache = [];
+
+async function cargarEmpleados() {
+    try {
+        const lista = await consumirApi("/api/empleados");
+        if (!lista) return;
+        empleadosCache = lista;
+        const datalist = document.getElementById("listaEmpleados");
+        if (datalist) {
+            datalist.innerHTML = lista.map(e => {
+                const nombre = `${e.nombres || ""} ${e.apellidos || ""}`.trim();
+                const doc = e.documento ? `Doc: ${e.documento}` : "";
+                return `<option value="${e.idEmpleado} - ${nombre}${doc ? ` (${doc})` : ""}"></option>`;
+            }).join("");
+        }
+    } catch (e) {
+        console.warn("No se pudieron cargar los empleados:", e);
+    }
+}
+
+function resolverIdEmpleado(valorInput) {
+    const texto = String(valorInput || "").trim();
+    if (!texto) {
+        throw new Error("Debe indicar un empleado (ID, documento o nombre).");
+    }
+
+    const prefijoId = texto.match(/^(\d+)\s*-/);
+    if (prefijoId) {
+        return Number(prefijoId[1]);
+    }
+
+    if (/^\d+$/.test(texto)) {
+        const porDoc = empleadosCache.find(e => String(e.documento || "").trim() === texto);
+        if (porDoc) return porDoc.idEmpleado;
+        const porId = empleadosCache.find(e => String(e.idEmpleado) === texto);
+        if (porId) return porId.idEmpleado;
+        return Number(texto);
+    }
+
+    const q = texto.toLowerCase();
+    const porNombre = empleadosCache.find(e =>
+        `${e.nombres || ""} ${e.apellidos || ""}`.trim().toLowerCase().includes(q)
+    );
+    if (porNombre) {
+        return porNombre.idEmpleado;
+    }
+
+    throw new Error("No se encontró un empleado con ese ID, documento o nombre.");
+}
+
 async function cargarAfiliaciones() {
     try {
         const lista = await consumirApi(API);
@@ -64,7 +114,7 @@ document.getElementById("formAfiliar").addEventListener("submit", async (e) => {
     e.preventDefault();
     try {
         const payload = {
-            idEmpleado: Number(document.getElementById("afIdEmpleado").value),
+            idEmpleado: resolverIdEmpleado(document.getElementById("afIdEmpleado").value),
             aporteMensual: Number(document.getElementById("afAporte").value),
             fechaAfiliacion: document.getElementById("afFecha").value || null
         };
@@ -81,7 +131,7 @@ document.getElementById("formAfiliar").addEventListener("submit", async (e) => {
 document.getElementById("formAporte").addEventListener("submit", async (e) => {
     e.preventDefault();
     try {
-        const idEmp = Number(document.getElementById("apIdEmpleado").value);
+        const idEmp = resolverIdEmpleado(document.getElementById("apIdEmpleado").value);
         const montoStr = document.getElementById("apMonto").value;
         const payload = {
             periodo: document.getElementById("apPeriodo").value.trim(),
@@ -103,7 +153,7 @@ document.getElementById("formAporte").addEventListener("submit", async (e) => {
 document.getElementById("formEstadoCuenta").addEventListener("submit", async (e) => {
     e.preventDefault();
     try {
-        const idEmp = Number(document.getElementById("ecIdEmpleado").value);
+        const idEmp = resolverIdEmpleado(document.getElementById("ecIdEmpleado").value);
         const ec = await consumirApi(`${API}/${idEmp}/estado-cuenta`);
         if (!ec) return;
 
@@ -187,3 +237,5 @@ function badgeEstado(estado) {
   const cls = mapa[estado] || 'badge-pendiente';
   return `<span class="badge ${cls}">${estado}</span>`;
 }
+
+cargarEmpleados();

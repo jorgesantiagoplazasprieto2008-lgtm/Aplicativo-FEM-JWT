@@ -111,6 +111,18 @@ public class AppConfig {
         return properties.getProperty("whatsapp.callmebot.apikey", "");
     }
 
+    public String getTwilioAccountSid() {
+        return properties.getProperty("whatsapp.twilio.account-sid", "");
+    }
+
+    public String getTwilioAuthToken() {
+        return properties.getProperty("whatsapp.twilio.auth-token", "");
+    }
+
+    public String getTwilioFrom() {
+        return properties.getProperty("whatsapp.twilio.from", "whatsapp:+14155238886");
+    }
+
     public String getProperty(String key, String defaultValue) {
         return properties.getProperty(key, defaultValue);
     }
